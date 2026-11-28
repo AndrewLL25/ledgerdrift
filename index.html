@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free 3PL Invoice Audit &amp; Rate-Drift Checker — ShipBob, ShipMonk &amp; Generic CSV | LedgerDrift</title>
+  <meta name="description" content="Audit your 3PL billing CSV in 10 seconds directly inside your browser. Catch silent rate drift, renamed fuel surcharges, duplicate charges, and uncontracted fees with zero server upload." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#" class="brand" id="brand-logo">
+        <span class="brand-mark">LD</span>
+        <span>LedgerDrift</span>
+      </a>
+      <span class="privacy-note" title="All CSV parsing and audit rules run locally in JavaScript. No invoice data is transmitted.">
+        100% Browser-Side · Zero Server Upload
+      </span>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-top-demo">Load 3-Mo Sample</button>
+        <a href="#waitlist-panel" class="btn btn-primary btn-sm">Early Access</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="hero-grid">
+        <div>
+          <h1 id="hero-heading">Audit Your 3PL Invoices for Hidden Rate Drift in 10 Seconds</h1>
+          <p class="hero-sub">
+            Drop 1–3 months of billing CSVs from ShipBob, ShipMonk, or any regional 3PL. Instantly surface silent unit-rate creep, renamed surcharges (like <em>Fuel Adj → Energy Recovery</em>), duplicate charges, and uncontracted fees.
+          </p>
+          <ul class="trust-list">
+            <li><span class="check-dot">✓</span><span><strong>Zero NDA Risk:</strong> Everything executes locally in your browser. Files never leave your computer.</span></li>
+            <li><span class="check-dot">✓</span><span><strong>Split-Shipment Safe:</strong> Composite-key deduplication avoids false positives on multi-parcel orders.</span></li>
+            <li><span class="check-dot">✓</span><span><strong>Ready-to-Send Credit Request:</strong> Exports line-item CSV evidence and drafts a polite dispute email in one click.</span></li>
+          </ul>
+        </div>
+
+        <div class="card upload-card">
+          <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Upload 3PL billing CSV files">
+            <p class="dropzone-title">Drop 3PL billing CSV file(s) here</p>
+            <p class="dropzone-meta">Select 1–6 monthly CSV exports together to detect month-over-month rate drift</p>
+            <span class="btn btn-primary btn-sm">Choose CSV File(s)</span>
+            <input type="file" id="file-input" accept=".csv,text/csv" multiple class="hidden" />
+          </div>
+
+          <div class="secondary-upload">
+            <span id="shopify-status">Optional: cross-check against Shopify Orders CSV</span>
+            <label for="shopify-input" class="btn btn-secondary btn-sm" style="cursor:pointer;">Add Shopify CSV</label>
+            <input type="file" id="shopify-input" accept=".csv,text/csv" class="hidden" />
+          </div>
+
+          <div class="sample-bar">
+            <span class="sample-label">No CSV handy? Test with realistic data:</span>
+            <div class="sample-btns">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-sample-shipbob">ShipBob 3-Mo Sample</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-sample-regional">Regional 3PL Sample</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Editable Rate Card & Column Mapper -->
+    <section id="config-section" class="card config-section hidden" aria-label="Contract rate card and column mapping">
+      <div class="config-header">
+        <div class="config-title">
+          <span>Active Contract Rate Card &amp; Column Mapping</span>
+          <span class="preset-tag" id="detected-preset">Detected</span>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-config">Hide Rate Card</button>
+      </div>
+      <div class="config-body" id="config-body">
+        <div class="config-grid">
+          <div class="field">
+            <label for="rc-basePick">Base Pick &amp; Pack ($/order)</label>
+            <input type="number" step="0.05" min="0" id="rc-basePick" value="2.50" />
+          </div>
+          <div class="field">
+            <label for="rc-extraPick">Additional Item Pick ($/unit)</label>
+            <input type="number" step="0.05" min="0" id="rc-extraPick" value="0.45" />
+          </div>
+          <div class="field">
+            <label for="rc-storageRate">Storage Rate ($/bin or pallet)</label>
+            <input type="number" step="0.50" min="0" id="rc-storageRate" value="15.00" />
+          </div>
+          <div class="field">
+            <label for="rc-receivingRate">Receiving Cap ($/pallet or hr)</label>
+            <input type="number" step="1.00" min="0" id="rc-receivingRate" value="35.00" />
+          </div>
+          <div class="field">
+            <label for="rc-shippingCap">Shipping Outlier Cap ($/parcel)</label>
+            <input type="number" step="0.50" min="0" id="rc-shippingCap" value="12.00" />
+          </div>
+          <div class="field">
+            <label for="rc-fuelCap">Fuel Surcharge Cap ($/order)</label>
+            <input type="number" step="0.05" min="0" id="rc-fuelCap" value="1.20" />
+          </div>
+          <div class="field">
+            <label for="rc-driftPct">MoM Drift Alert Threshold (%)</label>
+            <input type="number" step="1" min="1" max="50" id="rc-driftPct" value="5" />
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <label><input type="checkbox" id="rc-allowCard" /> Contract authorizes 3% Credit Card Surcharges</label>
+          <label><input type="checkbox" id="rc-allowAdmin" /> Contract authorizes Portal / Tech / Admin Fees</label>
+        </div>
+
+        <details id="col-map-details" style="margin-top:14px;">
+          <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--ink-muted);">Adjust CSV Column Mapping (Auto-Detected)</summary>
+          <div class="config-grid" id="col-map-grid" style="margin-top:12px;"></div>
+        </details>
+
+        <div class="schema-box" id="schema-box">
+          <div class="schema-head">
+            <div>
+              <div class="schema-title">Using another 3PL format or missing fee aliases? Request native support (24h)</div>
+              <div class="schema-sub">Shares <strong>only</strong> your CSV column headers &amp; unique fee names — zero dollar amounts, zero order IDs, zero customer data.</div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-schema">Inspect &amp; Send Headers Only</button>
+          </div>
+          <div class="schema-drawer hidden" id="schema-drawer">
+            <div class="config-grid">
+              <div class="field">
+                <label for="schema-provider">3PL / Warehouse Name (optional)</label>
+                <input type="text" id="schema-provider" placeholder="e.g. ShipBob, ShipMonk, Red Stag, Regional 3PL" />
+              </div>
+              <div class="field">
+                <label for="schema-email">Email to notify when added (optional)</label>
+                <input type="email" id="schema-email" placeholder="ops@yourbrand.com" />
+              </div>
+            </div>
+            <div>
+              <div style="font-size:11.5px;font-weight:600;color:var(--ink-muted);margin-bottom:4px;">Exact Payload Preview (Verify zero financial/PII data before sending):</div>
+              <pre class="schema-preview mono" id="schema-preview">{}</pre>
+            </div>
+            <div class="schema-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-send-schema">Send Anonymized Headers Only</button>
+              <span class="schema-msg" id="schema-msg"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Workspace -->
+    <section id="results-section" class="results-stack hidden" aria-label="Audit findings and reconciliation report">
+      <!-- KPI Strip -->
+      <div class="kpi-grid">
+        <div class="card kpi-card">
+          <div class="kpi-label">Total Audited Spend</div>
+          <div class="kpi-value mono" id="kpi-spend">$0.00</div>
+          <div class="kpi-sub" id="kpi-spend-sub">0 lines</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Recoverable Overcharges</div>
+          <div class="kpi-value mono danger" id="kpi-recoverable">$0.00</div>
+          <div class="kpi-sub" id="kpi-recoverable-sub">0% of audited spend</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Effective Cost / Order (CPO)</div>
+          <div class="kpi-value mono brand" id="kpi-cpo">$0.00</div>
+          <div class="kpi-sub" id="kpi-cpo-sub">Across billing period</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Flagged Exception Lines</div>
+          <div class="kpi-value mono" id="kpi-flagged">0</div>
+          <div class="kpi-sub" id="kpi-flagged-sub">0% of total lines</div>
+        </div>
+      </div>
+
+      <!-- Renamed Fee Alert Banner -->
+      <div id="renamed-banner" class="alert-banner hidden" role="alert">
+        <div>
+          <div class="alert-title">Renamed Fee / Surcharge Alias Detected Across Months</div>
+          <ul class="alert-list" id="renamed-list"></ul>
+        </div>
+      </div>
+
+      <!-- Visual Analytics Row -->
+      <div class="analytics-grid">
+        <div class="card">
+          <div class="panel-head">
+            <h2>Monthly Spend, Flagged Variance &amp; CPO Trend</h2>
+            <span class="panel-sub">Total billed vs. flagged overcharges</span>
+          </div>
+          <div class="panel-body" id="monthly-chart"></div>
+        </div>
+        <div class="card">
+          <div class="panel-head">
+            <h2>Overcharges by Audit Rule</h2>
+            <span class="panel-sub">Exact primary attribution (zero double-counting)</span>
+          </div>
+          <div class="panel-body">
+            <div class="rule-bars" id="rule-bars"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Silent Rate Drift Table -->
+      <div class="card hidden" id="drift-card">
+        <div class="panel-head">
+          <h2>Silent Month-over-Month Rate Drift Summary</h2>
+          <span class="panel-sub">Normalized fee families creeping above your drift threshold</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Normalized Fee Category</th>
+                <th>Baseline Month Avg</th>
+                <th>Latest Month Avg</th>
+                <th class="num">Unit Rate Drift</th>
+                <th class="num">Latest Month Spend</th>
+              </tr>
+            </thead>
+            <tbody id="drift-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Exception Ledger Table -->
+      <div class="card">
+        <div class="panel-head">
+          <h2>Line-Item Exception Ledger</h2>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <label style="font-size:12.5px;color:var(--ink-muted);display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="chk-anonymize" /> Mask Order &amp; Tracking IDs
+            </label>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-export-csv">Export Exceptions CSV</button>
+          </div>
+        </div>
+        <div class="table-controls">
+          <div class="filter-pills" id="filter-pills"></div>
+          <input type="search" id="search-input" class="search-input" placeholder="Filter by Order ID, Invoice, or Fee..." />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Row</th>
+                <th>Invoice &amp; Date</th>
+                <th>Order / FC</th>
+                <th>Billed Fee Line</th>
+                <th class="num">Invoiced</th>
+                <th class="num">Expected</th>
+                <th class="num">Overcharge</th>
+                <th>Audit Rule &amp; Evidence</th>
+              </tr>
+            </thead>
+            <tbody id="exception-tbody"></tbody>
+          </table>
+        </div>
+        <div style="padding:12px 20px;font-size:12.5px;color:var(--ink-soft);" id="table-footer-note"></div>
+      </div>
+
+      <!-- Dispute Email + Step 0 Waitlist CTA -->
+      <div class="recovery-grid">
+        <div class="card">
+          <div class="panel-head">
+            <h2>Auto-Drafted 3PL Credit Request Email</h2>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-copy-email">Copy Email</button>
+          </div>
+          <div class="panel-body">
+            <div class="config-grid" style="margin-bottom:12px;">
+              <div class="field">
+                <label for="email-provider">3PL Contact / Team Name</label>
+                <input type="text" id="email-provider" value="3PL Account Team" />
+              </div>
+              <div class="field">
+                <label for="email-brand">Your Brand / Sender Name</label>
+                <input type="text" id="email-brand" value="[Your Brand Name]" />
+              </div>
+            </div>
+            <textarea id="dispute-email-text" class="email-box" aria-label="Generated 3PL dispute email"></textarea>
+          </div>
+        </div>
+
+        <aside class="waitlist-card" id="waitlist-panel">
+          <div>
+            <h3 id="waitlist-headline">Want automated monthly 3PL + PDF contract audits?</h3>
+            <p>
+              We are onboarding 10 founding e-commerce brands ($10k+/mo fulfillment spend) for hands-free monthly invoice protection.
+            </p>
+            <ul class="waitlist-points">
+              <li>Forward 3PL PDF &amp; Excel bills automatically via email</li>
+              <li>Versioned contract rate-card parsing (tiered picks, pallet storage, carrier markups)</li>
+              <li>Automated Shopify 3-way order match &amp; Slack overcharge alerts</li>
+            </ul>
+          </div>
+          <form class="waitlist-form" id="waitlist-form">
+            <input type="email" id="wl-email" required placeholder="Work email (e.g. ops@yourbrand.com)" />
+            <input type="text" id="wl-provider" placeholder="Current 3PL (e.g. ShipBob, ShipMonk, Regional)" />
+            <input type="text" id="wl-spend" placeholder="Approx. monthly 3PL spend (e.g. $25k/mo)" />
+            <button type="submit" class="btn btn-accent">Request Founding Access ($79/mo Lock-In)</button>
+            <div id="wl-msg" style="font-size:12.5px;color:#a7e3d0;min-height:18px;"></div>
+          </form>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>LedgerDrift · Browser-Only 3PL Billing Audit Tool (No files uploaded to any server).</span>
+      <span>Built for DTC &amp; e-commerce ops teams auditing ShipBob, ShipMonk &amp; regional 3PL bills.</span>
+    </div>
+  </footer>
+
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

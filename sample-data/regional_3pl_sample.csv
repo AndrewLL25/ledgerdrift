@@ -1,0 +1,211 @@
+Bill #,Billing Date,Order Ref,Tracking #,Warehouse,Charge Type,Units,Total Charge,Memo
+B-2609,2026-09-01,ORD-8801,94001118801,NJ-East,Order Fulfillment,1,2.45,DTC pick & pack
+B-2609,2026-09-01,ORD-8801,94001118801,NJ-East,Postage,1,9.10,Outbound parcel
+B-2609,2026-09-01,ORD-8801,94001118801,NJ-East,Fuel Surcharge,1,0.85,Fuel component
+B-2609,2026-09-01,ORD-8802,94001118802,NJ-East,Order Fulfillment,1,2.45,DTC pick & pack
+B-2609,2026-09-01,ORD-8802,94001118802,NJ-East,Postage,1,9.55,Outbound parcel
+B-2609,2026-09-01,ORD-8802,94001118802,NJ-East,Fuel Surcharge,1,0.85,Fuel component
+B-2609,2026-09-02,ORD-8803,94001118803,NJ-East,Order Fulfillment,1,2.45,DTC pick & pack
+B-2609,2026-09-02,ORD-8803,94001118803,NJ-East,Postage,1,10.00,Outbound parcel
+B-2609,2026-09-02,ORD-8803,94001118803,NJ-East,Fuel Surcharge,1,0.85,Fuel component
+B-2609,2026-09-03,ORD-8804,94001118804,NJ-East,Order Fulfillment,1,2.45,DTC pick & pack
+B-2609,2026-09-03,ORD-8804,94001118804,NJ-East,Postage,1,10.45,Outbound parcel
+B-2609,2026-09-03,ORD-8804,94001118804,NJ-East,Fuel Surcharge,1,0.85,Fuel component
+B-2609,2026-09-04,ORD-8805,94001118805,NJ-East,Order Fulfillment,1,2.45,DTC pick & pack
+B-2609,2026-09-04,ORD-8805,94001118805,NJ-East,Postage,1,9.10,Outbound parcel
+B-2609,2026-09-04,ORD-8805,94001118805,NJ-East,Fuel Surcharge,1,0.85,Fuel component
+B-2609,2026-09-05,ORD-8806,94001118806,NJ-East,Order Fulfillment,1,2.45,DTC pick & pack
+B-2609,2026-09-05,ORD-8806,94001118806,NJ-East,Postage,1,9.55,Outbound parcel
+B-2609,2026-09-05,ORD-8806,94001118806,NJ-East,Fuel Surcharge,1,0.85,Fuel component
+B-2609,2026-09-05,ORD-8807,94001118807,NJ-East,Order Fulfillment,1,2.45,DTC pick & pack
+B-2609,2026-09-05,ORD-8807,94001118807,NJ-East,Postage,1,10.00,Outbound parcel
+B-2609,2026-09-05,ORD-8807,94001118807,NJ-East,Fuel Surcharge,1,0.85,Fuel component
+B-2609,2026-09-06,ORD-8808,94001118808,NJ-East,Order Fulfillment,1,2.45,DTC pick & pack
+B-2609,2026-09-06,ORD-8808,94001118808,NJ-East,Postage,1,10.45,Outbound parcel
+B-2609,2026-09-06,ORD-8808,94001118808,NJ-East,Fuel Surcharge,1,0.85,Fuel component
+B-2609,2026-09-07,ORD-8809,94001118809,NJ-East,Order Fulfillment,1,2.45,DTC pick & pack
+B-2609,2026-09-07,ORD-8809,94001118809,NJ-East,Postage,1,9.10,Outbound parcel
+B-2609,2026-09-07,ORD-8809,94001118809,NJ-East,Fuel Surcharge,1,0.85,Fuel component
+B-2609,2026-09-08,ORD-8810,94001118810,NJ-East,Order Fulfillment,1,2.45,DTC pick & pack
+B-2609,2026-09-08,ORD-8810,94001118810,NJ-East,Postage,1,9.55,Outbound parcel
+B-2609,2026-09-08,ORD-8810,94001118810,NJ-East,Fuel Surcharge,1,0.85,Fuel component
+B-2609,2026-09-09,ORD-8811,94001118811,NJ-East,Order Fulfillment,1,2.45,DTC pick & pack
+B-2609,2026-09-09,ORD-8811,94001118811,NJ-East,Postage,1,10.00,Outbound parcel
+B-2609,2026-09-09,ORD-8811,94001118811,NJ-East,Fuel Surcharge,1,0.85,Fuel component
+B-2609,2026-09-09,ORD-8812,94001118812,NJ-East,Order Fulfillment,1,2.45,DTC pick & pack
+B-2609,2026-09-09,ORD-8812,94001118812,NJ-East,Postage,1,10.45,Outbound parcel
+B-2609,2026-09-09,ORD-8812,94001118812,NJ-East,Fuel Surcharge,1,0.85,Fuel component
+B-2609,2026-09-10,ORD-8813,94001118813,NJ-East,Order Fulfillment,1,2.45,DTC pick & pack
+B-2609,2026-09-10,ORD-8813,94001118813,NJ-East,Postage,1,9.10,Outbound parcel
+B-2609,2026-09-10,ORD-8813,94001118813,NJ-East,Fuel Surcharge,1,0.85,Fuel component
+B-2609,2026-09-11,ORD-8814,94001118814,NJ-East,Order Fulfillment,1,2.45,DTC pick & pack
+B-2609,2026-09-11,ORD-8814,94001118814,NJ-East,Postage,1,9.55,Outbound parcel
+B-2609,2026-09-11,ORD-8814,94001118814,NJ-East,Fuel Surcharge,1,0.85,Fuel component
+B-2609,2026-09-12,ORD-8815,94001118815,NJ-East,Order Fulfillment,1,2.45,DTC pick & pack
+B-2609,2026-09-12,ORD-8815,94001118815,NJ-East,Postage,1,10.00,Outbound parcel
+B-2609,2026-09-12,ORD-8815,94001118815,NJ-East,Fuel Surcharge,1,0.85,Fuel component
+B-2609,2026-09-13,ORD-8816,94001118816,NJ-East,Order Fulfillment,1,2.45,DTC pick & pack
+B-2609,2026-09-13,ORD-8816,94001118816,NJ-East,Postage,1,10.45,Outbound parcel
+B-2609,2026-09-13,ORD-8816,94001118816,NJ-East,Fuel Surcharge,1,0.85,Fuel component
+B-2609,2026-09-14,ORD-8817,94001118817,NJ-East,Order Fulfillment,1,2.45,DTC pick & pack
+B-2609,2026-09-14,ORD-8817,94001118817,NJ-East,Postage,1,9.10,Outbound parcel
+B-2609,2026-09-14,ORD-8817,94001118817,NJ-East,Fuel Surcharge,1,0.85,Fuel component
+B-2609,2026-09-14,ORD-8818,94001118818,NJ-East,Order Fulfillment,1,2.45,DTC pick & pack
+B-2609,2026-09-14,ORD-8818,94001118818,NJ-East,Postage,1,9.55,Outbound parcel
+B-2609,2026-09-14,ORD-8818,94001118818,NJ-East,Fuel Surcharge,1,0.85,Fuel component
+B-2609,2026-09-15,ORD-8819,94001118819,NJ-East,Order Fulfillment,1,2.45,DTC pick & pack
+B-2609,2026-09-15,ORD-8819,94001118819,NJ-East,Postage,1,10.00,Outbound parcel
+B-2609,2026-09-15,ORD-8819,94001118819,NJ-East,Fuel Surcharge,1,0.85,Fuel component
+B-2609,2026-09-16,ORD-8820,94001118820,NJ-East,Order Fulfillment,1,2.45,DTC pick & pack
+B-2609,2026-09-16,ORD-8820,94001118820,NJ-East,Postage,1,10.45,Outbound parcel
+B-2609,2026-09-16,ORD-8820,94001118820,NJ-East,Fuel Surcharge,1,0.85,Fuel component
+B-2609,2026-09-17,ORD-8821,94001118821,NJ-East,Order Fulfillment,1,2.45,DTC pick & pack
+B-2609,2026-09-17,ORD-8821,94001118821,NJ-East,Postage,1,9.10,Outbound parcel
+B-2609,2026-09-17,ORD-8821,94001118821,NJ-East,Fuel Surcharge,1,0.85,Fuel component
+B-2609,2026-09-18,ORD-8822,94001118822,NJ-East,Order Fulfillment,1,2.45,DTC pick & pack
+B-2609,2026-09-18,ORD-8822,94001118822,NJ-East,Postage,1,9.55,Outbound parcel
+B-2609,2026-09-18,ORD-8822,94001118822,NJ-East,Fuel Surcharge,1,0.85,Fuel component
+B-2609,2026-09-18,ORD-8823,94001118823,NJ-East,Order Fulfillment,1,2.45,DTC pick & pack
+B-2609,2026-09-18,ORD-8823,94001118823,NJ-East,Postage,1,10.00,Outbound parcel
+B-2609,2026-09-18,ORD-8823,94001118823,NJ-East,Fuel Surcharge,1,0.85,Fuel component
+B-2609,2026-09-19,ORD-8824,94001118824,NJ-East,Order Fulfillment,1,2.45,DTC pick & pack
+B-2609,2026-09-19,ORD-8824,94001118824,NJ-East,Postage,1,10.45,Outbound parcel
+B-2609,2026-09-19,ORD-8824,94001118824,NJ-East,Fuel Surcharge,1,0.85,Fuel component
+B-2609,2026-09-20,ORD-8825,94001118825,NJ-East,Order Fulfillment,1,2.45,DTC pick & pack
+B-2609,2026-09-20,ORD-8825,94001118825,NJ-East,Postage,1,9.10,Outbound parcel
+B-2609,2026-09-20,ORD-8825,94001118825,NJ-East,Fuel Surcharge,1,0.85,Fuel component
+B-2609,2026-09-21,ORD-8826,94001118826,NJ-East,Order Fulfillment,1,2.45,DTC pick & pack
+B-2609,2026-09-21,ORD-8826,94001118826,NJ-East,Postage,1,9.55,Outbound parcel
+B-2609,2026-09-21,ORD-8826,94001118826,NJ-East,Fuel Surcharge,1,0.85,Fuel component
+B-2609,2026-09-22,ORD-8827,94001118827,NJ-East,Order Fulfillment,1,2.45,DTC pick & pack
+B-2609,2026-09-22,ORD-8827,94001118827,NJ-East,Postage,1,10.00,Outbound parcel
+B-2609,2026-09-22,ORD-8827,94001118827,NJ-East,Fuel Surcharge,1,0.85,Fuel component
+B-2609,2026-09-22,ORD-8828,94001118828,NJ-East,Order Fulfillment,1,2.45,DTC pick & pack
+B-2609,2026-09-22,ORD-8828,94001118828,NJ-East,Postage,1,10.45,Outbound parcel
+B-2609,2026-09-22,ORD-8828,94001118828,NJ-East,Fuel Surcharge,1,0.85,Fuel component
+B-2609,2026-09-23,ORD-8829,94001118829,NJ-East,Order Fulfillment,1,2.45,DTC pick & pack
+B-2609,2026-09-23,ORD-8829,94001118829,NJ-East,Postage,1,9.10,Outbound parcel
+B-2609,2026-09-23,ORD-8829,94001118829,NJ-East,Fuel Surcharge,1,0.85,Fuel component
+B-2609,2026-09-24,ORD-8830,94001118830,NJ-East,Order Fulfillment,1,2.45,DTC pick & pack
+B-2609,2026-09-24,ORD-8830,94001118830,NJ-East,Postage,1,9.55,Outbound parcel
+B-2609,2026-09-24,ORD-8830,94001118830,NJ-East,Fuel Surcharge,1,0.85,Fuel component
+B-2609,2026-09-25,ORD-8831,94001118831,NJ-East,Order Fulfillment,1,2.45,DTC pick & pack
+B-2609,2026-09-25,ORD-8831,94001118831,NJ-East,Postage,1,10.00,Outbound parcel
+B-2609,2026-09-25,ORD-8831,94001118831,NJ-East,Fuel Surcharge,1,0.85,Fuel component
+B-2609,2026-09-26,ORD-8832,94001118832,NJ-East,Order Fulfillment,1,2.45,DTC pick & pack
+B-2609,2026-09-26,ORD-8832,94001118832,NJ-East,Postage,1,10.45,Outbound parcel
+B-2609,2026-09-26,ORD-8832,94001118832,NJ-East,Fuel Surcharge,1,0.85,Fuel component
+B-2609,2026-09-28,,,NJ-East,Pallet Storage,10,150.00,10 pallets monthly storage
+B-2610,2026-10-01,ORD-8833,94001118833,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-01,ORD-8833,94001118833,NJ-East,Postage,1,10.40,Outbound parcel
+B-2610,2026-10-01,ORD-8833,94001118833,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-01,ORD-8833,94001118833,NJ-East,Packaging Supplies,1,1.65,Poly mailer + dunnage
+B-2610,2026-10-01,ORD-8834,94001118834,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-01,ORD-8834,94001118834,NJ-East,Postage,1,10.85,Outbound parcel
+B-2610,2026-10-01,ORD-8834,94001118834,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-02,ORD-8835,94001118835,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-02,ORD-8835,94001118835,NJ-East,Postage,1,11.30,Outbound parcel
+B-2610,2026-10-02,ORD-8835,94001118835,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-03,ORD-8836,94001118836,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-03,ORD-8836,94001118836,NJ-East,Postage,1,11.75,Outbound parcel
+B-2610,2026-10-03,ORD-8836,94001118836,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-03,ORD-8837,94001118837,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-03,ORD-8837,94001118837,NJ-East,Postage,1,10.40,Outbound parcel
+B-2610,2026-10-03,ORD-8837,94001118837,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-04,ORD-8838,94001118838,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-04,ORD-8838,94001118838,NJ-East,Postage,1,16.25,Outbound parcel
+B-2610,2026-10-04,ORD-8838,94001118838,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-05,ORD-8839,94001118839,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-05,ORD-8839,94001118839,NJ-East,Postage,1,11.30,Outbound parcel
+B-2610,2026-10-05,ORD-8839,94001118839,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-06,ORD-8840,94001118840,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-06,ORD-8840,94001118840,NJ-East,Postage,1,11.75,Outbound parcel
+B-2610,2026-10-06,ORD-8840,94001118840,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-06,ORD-8840,94001118840,NJ-East,Packaging Supplies,1,1.65,Poly mailer + dunnage
+B-2610,2026-10-06,ORD-8841,94001118841,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-06,ORD-8841,94001118841,NJ-East,Postage,1,10.40,Outbound parcel
+B-2610,2026-10-06,ORD-8841,94001118841,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-07,ORD-8842,94001118842,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-07,ORD-8842,94001118842,NJ-East,Postage,1,10.85,Outbound parcel
+B-2610,2026-10-07,ORD-8842,94001118842,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-08,ORD-8843,94001118843,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-08,ORD-8843,94001118843,NJ-East,Postage,1,11.30,Outbound parcel
+B-2610,2026-10-08,ORD-8843,94001118843,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-09,ORD-8844,94001118844,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-09,ORD-8844,94001118844,NJ-East,Postage,1,11.75,Outbound parcel
+B-2610,2026-10-09,ORD-8844,94001118844,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-09,ORD-8845,94001118845,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-09,ORD-8845,94001118845,NJ-East,Postage,1,10.40,Outbound parcel
+B-2610,2026-10-09,ORD-8845,94001118845,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-10,ORD-8846,94001118846,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-10,ORD-8846,94001118846,NJ-East,Postage,1,10.85,Outbound parcel
+B-2610,2026-10-10,ORD-8846,94001118846,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-11,ORD-8847,94001118847,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-11,ORD-8847,94001118847,NJ-East,Postage,1,11.30,Outbound parcel
+B-2610,2026-10-11,ORD-8847,94001118847,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-11,ORD-8847,94001118847,NJ-East,Packaging Supplies,1,1.65,Poly mailer + dunnage
+B-2610,2026-10-12,ORD-8848,94001118848,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-12,ORD-8848,94001118848,NJ-East,Postage,1,11.75,Outbound parcel
+B-2610,2026-10-12,ORD-8848,94001118848,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-12,ORD-8849,94001118849,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-12,ORD-8849,94001118849,NJ-East,Postage,1,10.40,Outbound parcel
+B-2610,2026-10-12,ORD-8849,94001118849,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-13,ORD-8850,94001118850,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-13,ORD-8850,94001118850,NJ-East,Postage,1,10.85,Outbound parcel
+B-2610,2026-10-13,ORD-8850,94001118850,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-14,ORD-8851,94001118851,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-14,ORD-8851,94001118851,NJ-East,Postage,1,16.25,Outbound parcel
+B-2610,2026-10-14,ORD-8851,94001118851,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-15,ORD-8852,94001118852,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-15,ORD-8852,94001118852,NJ-East,Postage,1,11.75,Outbound parcel
+B-2610,2026-10-15,ORD-8852,94001118852,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-15,ORD-8853,94001118853,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-15,ORD-8853,94001118853,NJ-East,Postage,1,10.40,Outbound parcel
+B-2610,2026-10-15,ORD-8853,94001118853,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-16,ORD-8854,94001118854,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-16,ORD-8854,94001118854,NJ-East,Postage,1,10.85,Outbound parcel
+B-2610,2026-10-16,ORD-8854,94001118854,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-16,ORD-8854,94001118854,NJ-East,Packaging Supplies,1,1.65,Poly mailer + dunnage
+B-2610,2026-10-17,ORD-8855,94001118855,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-17,ORD-8855,94001118855,NJ-East,Postage,1,11.30,Outbound parcel
+B-2610,2026-10-17,ORD-8855,94001118855,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-18,ORD-8856,94001118856,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-18,ORD-8856,94001118856,NJ-East,Postage,1,11.75,Outbound parcel
+B-2610,2026-10-18,ORD-8856,94001118856,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-18,ORD-8857,94001118857,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-18,ORD-8857,94001118857,NJ-East,Postage,1,10.40,Outbound parcel
+B-2610,2026-10-18,ORD-8857,94001118857,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-19,ORD-8858,94001118858,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-19,ORD-8858,94001118858,NJ-East,Postage,1,10.85,Outbound parcel
+B-2610,2026-10-19,ORD-8858,94001118858,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-20,ORD-8859,94001118859,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-20,ORD-8859,94001118859,NJ-East,Postage,1,11.30,Outbound parcel
+B-2610,2026-10-20,ORD-8859,94001118859,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-21,ORD-8860,94001118860,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-21,ORD-8860,94001118860,NJ-East,Postage,1,11.75,Outbound parcel
+B-2610,2026-10-21,ORD-8860,94001118860,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-21,ORD-8861,94001118861,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-21,ORD-8861,94001118861,NJ-East,Postage,1,10.40,Outbound parcel
+B-2610,2026-10-21,ORD-8861,94001118861,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-21,ORD-8861,94001118861,NJ-East,Packaging Supplies,1,1.65,Poly mailer + dunnage
+B-2610,2026-10-22,ORD-8862,94001118862,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-22,ORD-8862,94001118862,NJ-East,Postage,1,16.25,Outbound parcel
+B-2610,2026-10-22,ORD-8862,94001118862,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-23,ORD-8863,94001118863,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-23,ORD-8863,94001118863,NJ-East,Postage,1,11.30,Outbound parcel
+B-2610,2026-10-23,ORD-8863,94001118863,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-24,ORD-8864,94001118864,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-24,ORD-8864,94001118864,NJ-East,Postage,1,11.75,Outbound parcel
+B-2610,2026-10-24,ORD-8864,94001118864,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-24,ORD-8865,94001118865,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-24,ORD-8865,94001118865,NJ-East,Postage,1,10.40,Outbound parcel
+B-2610,2026-10-24,ORD-8865,94001118865,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-25,ORD-8866,94001118866,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-25,ORD-8866,94001118866,NJ-East,Postage,1,10.85,Outbound parcel
+B-2610,2026-10-25,ORD-8866,94001118866,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-26,ORD-8867,94001118867,NJ-East,Order Fulfillment,1,2.85,DTC pick & pack
+B-2610,2026-10-26,ORD-8867,94001118867,NJ-East,Postage,1,11.30,Outbound parcel
+B-2610,2026-10-26,ORD-8867,94001118867,NJ-East,Carrier Index Fee,1,1.55,Fuel component
+B-2610,2026-10-28,,,NJ-East,Pallet Storage,10,190.00,10 pallets monthly storage
+B-2610,2026-10-22,,,NJ-East,Special Project Labor,2,140.00,Unapproved relabeling hours
+B-2610,2026-10-30,,,NJ-East,Warehouse Admin Fee,1,95.00,Monthly account admin
