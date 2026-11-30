@@ -146,7 +146,50 @@
     return { mapping, preset };
   }
 
-  // ---- 4. Fee Normalization & Renamed-Fee Synonym Dictionary ----
+  // ---- 4. Fee Normalization & Renamed-Fee Synonym Dictionary (FEE_ALIASES / FEE_FAMILIES) ----
+  const FEE_ALIASES = {
+    peak_demand_surcharge: [
+      'demand surcharge',
+      'peak season surcharge',
+      'peak surcharge',
+      'network peak fee',
+      'origin surge fee',
+      'origin demand fee',
+      'ground economy demand surcharge',
+    ],
+    fuel_surcharge: [
+      'fuel surcharge',
+      'fuel adj',
+      'energy recovery',
+      'energy recovery fee',
+      'transportation adjustment',
+      'carbon adjustment',
+    ],
+    admin_tech_fee: [
+      'technology fee',
+      'tech fee',
+      'account management fee',
+      'admin fee',
+      'administrative fee',
+      'operational surcharge',
+    ],
+    compliance_exception_fee: [
+      'label reorientation fee',
+      'dock congestion surcharge',
+      'special projects fee',
+      'non-compliance penalty',
+      'asn mismatch fee',
+      'compliance fee',
+      'handling adjustment',
+    ],
+    carrier_misc_surcharge: [
+      'protected delivery',
+      'protected delivery pin',
+      'paper document fee',
+      'air waybill fee',
+    ],
+  };
+
   const FEE_FAMILIES = [
     {
       canonical: 'Base Pick & Pack',
@@ -169,9 +212,20 @@
     {
       canonical: 'Fuel / Energy Surcharge',
       rateKey: 'fuelCap',
+      aliases: FEE_ALIASES.fuel_surcharge,
       patterns: [
         /fuel/i, /energy\s*recovery/i, /carrier\s*index/i, /diesel/i,
         /environmental\s*surcharge/i, /sustainability\s*fee/i,
+        /transportation\s*adj(ustment)?/i, /carbon\s*adj(ustment)?/i,
+      ],
+    },
+    {
+      canonical: 'Peak / Demand Surcharge',
+      rateKey: null,
+      aliases: FEE_ALIASES.peak_demand_surcharge,
+      patterns: [
+        /demand\s*surcharge/i, /peak\s*(season\s*)?surcharge/i,
+        /network\s*peak\s*fee/i, /origin\s*(surge|demand)\s*fee/i,
       ],
     },
     {
@@ -202,20 +256,45 @@
     {
       canonical: 'Account / Tech / Admin Fee',
       rateKey: null,
-      patterns: [/account\s*(mgmt|management|min|fee)/i, /tech(nology)?\s*fee/i, /platform\s*fee/i, /portal\s*fee/i, /admin\s*fee/i, /minimum\s*fee/i, /special\s*project/i, /misc/i],
+      aliases: FEE_ALIASES.admin_tech_fee,
+      patterns: [
+        /account\s*(mgmt|management|min|fee)/i, /tech(nology)?\s*fee/i,
+        /platform\s*fee/i, /portal\s*fee/i, /admin(istrative)?\s*fee/i,
+        /minimum\s*fee/i, /operational\s*surcharge/i, /misc/i,
+      ],
+    },
+    {
+      canonical: 'Compliance / Exception Fee',
+      rateKey: null,
+      aliases: FEE_ALIASES.compliance_exception_fee,
+      patterns: [
+        /label\s*reorientation/i, /dock\s*congestion/i, /special\s*projects?/i,
+        /non-?compliance/i, /asn\s*mismatch/i, /compliance\s*fee/i,
+        /handling\s*adj(ustment)?/i,
+      ],
     },
     {
       canonical: 'Carrier Surcharge / Adjustment',
       rateKey: null,
-      patterns: [/dim\s*weight/i, /additional\s*handling/i, /large\s*package/i, /address\s*correction/i, /residential/i, /peak\s*surcharge/i, /adjustment/i, /oversize/i],
+      aliases: FEE_ALIASES.carrier_misc_surcharge,
+      patterns: [
+        /dim\s*weight/i, /additional\s*handling/i, /large\s*package/i,
+        /address\s*correction/i, /residential/i, /oversize/i,
+        /protected\s*delivery/i, /paper\s*document\s*fee/i, /air\s*waybill\s*fee/i,
+        /adjustment/i,
+      ],
     },
   ];
 
   function classifyFee(rawFee) {
     const s = String(rawFee || '').trim();
     if (!s) return { canonical: 'Uncategorized Fee', rateKey: null };
+    const lower = s.toLowerCase().replace(/\s+/g, ' ');
     for (const fam of FEE_FAMILIES) {
-      if (fam.patterns.some((rx) => rx.test(s))) {
+      if (fam.aliases && fam.aliases.some((alias) => lower.includes(alias))) {
+        return { canonical: fam.canonical, rateKey: fam.rateKey };
+      }
+      if (fam.patterns && fam.patterns.some((rx) => rx.test(s))) {
         return { canonical: fam.canonical, rateKey: fam.rateKey };
       }
     }
@@ -365,6 +444,18 @@
           'high',
           0,
           `Surprise recurring/admin fee "${item.rawFee}" not authorized in your active rate card.`
+        );
+        continue;
+      }
+
+      if (item.canonicalFee === 'Compliance / Exception Fee' && !rc.allowAdminFees) {
+        recordFinding(
+          item,
+          'UNCONTRACTED',
+          'Uncontracted / Hidden Fee',
+          'high',
+          0,
+          `Compliance/exception charge "${item.rawFee}" billed without pre-approval — request photo/ASN backup proof or dispute.`
         );
         continue;
       }
@@ -776,6 +867,8 @@
   }
 
   return {
+    FEE_ALIASES,
+    FEE_FAMILIES,
     parseCSV,
     detectColumns,
     classifyFee,
