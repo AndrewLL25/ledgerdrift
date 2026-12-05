@@ -112,13 +112,13 @@
   const COLUMN_PATTERNS = {
     invoiceId: [/invoice\s*(id|#|no|num)/i, /^inv$/i, /bill\s*(id|#|no)/i],
     date: [/transaction\s*date/i, /invoice\s*date/i, /ship\s*date/i, /billing\s*date/i, /^date$/i, /created/i],
-    orderId: [/order\s*(id|#|no|num|ref)/i, /reference\s*(id|#)/i, /shopify\s*order/i, /^order$/i],
+    orderId: [/order\s*(id|#|no|num|ref)/i, /reference\s*(id|#)/i, /shopify\s*order/i, /^order$/i, /^reference$/i],
     tracking: [/tracking\s*(#|num|no|id)?/i, /shipment\s*id/i, /waybill/i],
-    feeType: [/transaction\s*type/i, /charge\s*(type|code|name|category)/i, /fee\s*(type|name|code)/i, /service\s*(type|name)/i, /description/i, /line\s*item/i, /category/i],
-    amount: [/invoice\s*amount/i, /total\s*(amount|charge|cost|fee)/i, /billed\s*amount/i, /^amount$/i, /^charge$/i, /^cost$/i, /extended\s*price/i, /^total$/i],
+    feeType: [/transaction\s*type/i, /charge\s*(type|code|name|category)/i, /fee\s*(type|name|code)/i, /service\s*(type|name)/i, /sub-?category/i, /description/i, /line\s*item/i, /category/i, /^transaction$/i],
+    amount: [/invoice\s*amount/i, /total\s*(amount|charge|cost|fee|price)/i, /billed\s*amount/i, /^amount$/i, /^charge$/i, /^cost$/i, /extended\s*price/i, /^total$/i],
     quantity: [/qty/i, /quantity/i, /units/i, /items/i, /picks/i, /count/i],
     warehouse: [/fulfillment\s*center/i, /warehouse/i, /facility/i, /location/i, /fc/i],
-    notes: [/detail/i, /memo/i, /notes?/i, /comment/i, /sku/i],
+    notes: [/detail/i, /memo/i, /notes?/i, /comment/i, /sku/i, /description/i],
   };
 
   function detectColumns(headers) {
@@ -140,6 +140,8 @@
     const joined = headers.join('|').toLowerCase();
     if (joined.includes('fulfillment center') && joined.includes('transaction type')) {
       preset = 'ShipBob Billing Export';
+    } else if (joined.includes('subcategory') && joined.includes('total price') && joined.includes('warehouse')) {
+      preset = 'ShipMonk Official Billing Export';
     } else if (joined.includes('charge type') && joined.includes('warehouse')) {
       preset = 'ShipMonk / Regional 3PL Export';
     }
@@ -156,6 +158,9 @@
       'origin surge fee',
       'origin demand fee',
       'ground economy demand surcharge',
+      'ahs peak season',
+      'lps peak season',
+      'spike protection fee',
     ],
     fuel_surcharge: [
       'fuel surcharge',
@@ -164,6 +169,18 @@
       'energy recovery fee',
       'transportation adjustment',
       'carbon adjustment',
+      'outsourced fuel surcharge',
+      'transportation-related price adjustment',
+      'transportation price adjustment',
+      'transportation-related price increase',
+      'temporary price adjustment',
+    ],
+    payment_card_surcharge: [
+      'credit card surcharge',
+      'credit card processing fee',
+      'payment processing surcharge',
+      'convenience fee',
+      'ach fee',
     ],
     admin_tech_fee: [
       'technology fee',
@@ -171,22 +188,46 @@
       'account management fee',
       'admin fee',
       'administrative fee',
+      'administration fee',
       'operational surcharge',
+      'platform fee',
+      'software licensing fee',
+      'monthly minimum fee',
+      'minimum shortfall fee',
     ],
     compliance_exception_fee: [
       'label reorientation fee',
       'dock congestion surcharge',
       'special projects fee',
+      'special project fee',
       'non-compliance penalty',
       'asn mismatch fee',
       'compliance fee',
       'handling adjustment',
+      'period shipping adjustments',
+      'reconciliation fee',
+      'detention charge',
+      'offboarding fee',
+      'exit fee',
+      'inventory release fee',
     ],
     carrier_misc_surcharge: [
       'protected delivery',
       'protected delivery pin',
       'paper document fee',
       'air waybill fee',
+      'paper air waybill fee',
+      'international residential delivery charge',
+      'remote area surcharge',
+      'delivery area surcharge',
+      'extended delivery area surcharge',
+      'additional handling surcharge',
+      'additional handling',
+      'large package surcharge',
+      'address correction fee',
+      'dimensions non-standard',
+      'network adjustment',
+      'handling surcharge',
     ],
   };
 
@@ -216,7 +257,8 @@
       patterns: [
         /fuel/i, /energy\s*recovery/i, /carrier\s*index/i, /diesel/i,
         /environmental\s*surcharge/i, /sustainability\s*fee/i,
-        /transportation\s*adj(ustment)?/i, /carbon\s*adj(ustment)?/i,
+        /transportation(-related)?\s*(price\s*)?(adj(ustment)?|increase)/i,
+        /temporary\s*price\s*adj(ustment)?/i, /carbon\s*adj(ustment)?/i,
       ],
     },
     {
@@ -225,6 +267,7 @@
       aliases: FEE_ALIASES.peak_demand_surcharge,
       patterns: [
         /demand\s*surcharge/i, /peak\s*(season\s*)?surcharge/i,
+        /(ahs|lps)\s*peak\s*season/i, /spike\s*protection/i,
         /network\s*peak\s*fee/i, /origin\s*(surge|demand)\s*fee/i,
       ],
     },
@@ -251,6 +294,7 @@
     {
       canonical: 'Payment / Card Surcharge',
       rateKey: null,
+      aliases: FEE_ALIASES.payment_card_surcharge,
       patterns: [/credit\s*card/i, /card\s*surcharge/i, /payment\s*processing/i, /convenience\s*fee/i, /ach\s*fee/i],
     },
     {
@@ -259,8 +303,9 @@
       aliases: FEE_ALIASES.admin_tech_fee,
       patterns: [
         /account\s*(mgmt|management|min|fee)/i, /tech(nology)?\s*fee/i,
-        /platform\s*fee/i, /portal\s*fee/i, /admin(istrative)?\s*fee/i,
-        /minimum\s*fee/i, /operational\s*surcharge/i, /misc/i,
+        /platform\s*fee/i, /portal\s*fee/i, /software\s*licens(ing|e)\s*fee/i,
+        /admin(istrative|istration)?\s*fee/i, /minimum\s*(shortfall\s*)?fee/i,
+        /operational\s*surcharge/i, /misc/i,
       ],
     },
     {
@@ -270,7 +315,9 @@
       patterns: [
         /label\s*reorientation/i, /dock\s*congestion/i, /special\s*projects?/i,
         /non-?compliance/i, /asn\s*mismatch/i, /compliance\s*fee/i,
-        /handling\s*adj(ustment)?/i,
+        /handling\s*adj(ustment)?/i, /period\s*shipping\s*adj(ustments?)?/i,
+        /reconciliation\s*fee/i, /detention\s*(charge|fee)/i,
+        /offboarding\s*fee/i, /exit\s*fee/i, /inventory\s*release\s*fee/i,
       ],
     },
     {
@@ -278,9 +325,11 @@
       rateKey: null,
       aliases: FEE_ALIASES.carrier_misc_surcharge,
       patterns: [
-        /dim\s*weight/i, /additional\s*handling/i, /large\s*package/i,
-        /address\s*correction/i, /residential/i, /oversize/i,
-        /protected\s*delivery/i, /paper\s*document\s*fee/i, /air\s*waybill\s*fee/i,
+        /dim\s*weight/i, /dimensions?\s*non-?standard/i, /additional\s*handling/i,
+        /large\s*package/i, /address\s*correction/i, /residential/i, /oversize/i,
+        /(extended\s*)?delivery\s*area\s*surcharge/i, /remote\s*area\s*surcharge/i,
+        /protected\s*delivery/i, /paper\s*(document|air\s*waybill)\s*fee/i,
+        /air\s*waybill\s*fee/i, /network\s*adj(ustment)?/i, /handling\s*surcharge/i,
         /adjustment/i,
       ],
     },

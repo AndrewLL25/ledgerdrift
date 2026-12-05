@@ -8,6 +8,7 @@ const eng = require(path.join(__dirname, 'engine.js'));
 const expectedMap = {
   peak_demand_surcharge: 'Peak / Demand Surcharge',
   fuel_surcharge: 'Fuel / Energy Surcharge',
+  payment_card_surcharge: 'Payment / Card Surcharge',
   admin_tech_fee: 'Account / Tech / Admin Fee',
   compliance_exception_fee: 'Compliance / Exception Fee',
   carrier_misc_surcharge: 'Carrier Surcharge / Adjustment',
@@ -73,4 +74,36 @@ const synRuleSum = Math.round(synAudit.ruleSummary.reduce((s, r) => s + r.amount
 assert.strictEqual(synRuleSum, synAudit.summary.recoverableTotal, 'Synthetic penny reconciliation');
 assert.strictEqual(synAudit.renamedAlerts.length, 3, 'Expected 3 renamed-fee alerts');
 
-console.log(`PASS: ${aliasCount} FEE_ALIASES verified, ShipBob ($871.07) & Regional ($369.49) zero-regression, renamed drift OK.`);
+// 5. Verify ShipMonk Official 12-column CSV auto-detection & 2026-2027 surcharge drift
+const shipMonkCSV = [
+  'Category,Subcategory,Transaction,Reference,Tracking Number,Quantity,Unit price,Total price,Date,Description,Warehouse,Store',
+  'Orders,Pick & Pack,TX-1001,SM-5001,1Z888A01,1,2.50,2.50,2026-11-10,Standard DTC order,PA-East,Main Shopify',
+  'Shipping,Transportation-Related Price Adjustment,TX-1002,SM-5001,1Z888A01,1,0.90,0.90,2026-11-10,USPS temporary fuel adjustment,PA-East,Main Shopify',
+  'Shipping,Peak Season Surcharge,TX-1003,SM-5001,1Z888A01,1,1.25,1.25,2026-11-10,Holiday carrier peak,PA-East,Main Shopify',
+  'Orders,Pick & Pack,TX-2001,SM-5002,1Z888B02,1,2.50,2.50,2026-12-22,Standard DTC order,PA-East,Main Shopify',
+  'Shipping,Outsourced Fuel Surcharge,TX-2002,SM-5002,1Z888B02,1,1.55,1.55,2026-12-22,Carrier fuel pass-through,PA-East,Main Shopify',
+  'Shipping,AHS Peak Season,TX-2003,SM-5002,1Z888B02,1,2.10,2.10,2026-12-22,UPS 50 lb AHS peak,PA-East,Main Shopify',
+  'Shipping,Period Shipping Adjustments,TX-2004,SM-5002,1Z888B02,1,18.40,18.40,2026-12-28,Retroactive DIM re-weigh,PA-East,Main Shopify',
+  'Special Projects,Special Project Fee,TX-2005,ASN-901,,1,75.00,75.00,2026-12-28,Manual pallet relabeling,PA-East,Main Shopify',
+  'Admin,Credit Card Processing Fee,TX-2006,,,1,42.50,42.50,2026-12-30,3% card fee,PA-East,Main Shopify',
+  'Admin,Monthly Minimum Fee,TX-2007,,,1,150.00,150.00,2026-12-30,Volume shortfall charge,PA-East,Main Shopify',
+].join('\n');
+
+const smParsed = eng.parseCSV(shipMonkCSV);
+const smDetected = eng.detectColumns(smParsed.headers);
+assert.strictEqual(smDetected.preset, 'ShipMonk Official Billing Export', 'ShipMonk preset detection');
+assert.strictEqual(smDetected.mapping.feeType, 'Subcategory', 'ShipMonk feeType column');
+assert.strictEqual(smDetected.mapping.amount, 'Total price', 'ShipMonk amount column');
+assert.strictEqual(smDetected.mapping.orderId, 'Reference', 'ShipMonk orderId column');
+assert.strictEqual(smDetected.mapping.tracking, 'Tracking Number', 'ShipMonk tracking column');
+assert.strictEqual(smDetected.mapping.date, 'Date', 'ShipMonk date column');
+assert.strictEqual(smDetected.mapping.quantity, 'Quantity', 'ShipMonk quantity column');
+assert.strictEqual(smDetected.mapping.warehouse, 'Warehouse', 'ShipMonk warehouse column');
+assert.strictEqual(smDetected.mapping.notes, 'Description', 'ShipMonk notes column');
+
+const smAudit = eng.runAudit(smParsed.rows, smDetected.mapping, eng.DEFAULT_RATE_CARD);
+const smRuleSum = Math.round(smAudit.ruleSummary.reduce((s, r) => s + r.amount, 0) * 100) / 100;
+assert.strictEqual(smRuleSum, smAudit.summary.recoverableTotal, 'ShipMonk penny reconciliation');
+assert.strictEqual(smAudit.renamedAlerts.length, 2, 'Expected 2 ShipMonk renamed-fee alerts (Fuel + Peak)');
+
+console.log(`PASS: ${aliasCount} FEE_ALIASES verified, ShipBob ($871.07) & Regional ($369.49) zero-regression, ShipMonk 12-col & renamed drift OK.`);

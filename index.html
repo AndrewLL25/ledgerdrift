@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Free 3PL Invoice Audit &amp; Rate-Drift Checker — ShipBob, ShipMonk &amp; Generic CSV | LedgerDrift</title>
-  <meta name="description" content="Audit your 3PL billing CSV in 10 seconds directly inside your browser. Catch silent rate drift, renamed fuel surcharges, duplicate charges, and uncontracted fees with zero server upload." />
+  <meta name="description" content="Free, 100% browser-local 3PL invoice audit for ShipBob, ShipMonk &amp; regional 3PL CSVs. Catch 2026–2027 UPS/FedEx/USPS surcharge drift, renamed fees, duplicates, and uncontracted charges with zero upload — no $29/file fees or server-purge promises." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -15,7 +15,7 @@
         <span>LedgerDrift</span>
       </a>
       <span class="privacy-note" title="All CSV parsing and audit rules run locally in JavaScript. No invoice data is transmitted.">
-        100% Browser-Side · Zero Server Upload
+        100% Local in Browser · Zero Upload · Free
       </span>
       <div class="topbar-actions">
         <button type="button" class="btn btn-secondary btn-sm" id="btn-top-demo">Load 3-Mo Sample</button>
@@ -30,19 +30,19 @@
         <div>
           <h1 id="hero-heading">Audit Your 3PL Invoices for Hidden Rate Drift in 10 Seconds</h1>
           <p class="hero-sub">
-            Drop 1–3 months of billing CSVs from ShipBob, ShipMonk, or any regional 3PL. Instantly surface silent unit-rate creep, renamed surcharges (like <em>Fuel Adj → Energy Recovery</em>), duplicate charges, and uncontracted fees.
+            Drop 1–6 months of billing CSVs from ShipBob, ShipMonk, or any regional 3PL. Instantly catch silent rate creep, 2026–2027 UPS/FedEx/USPS surcharge pass-throughs, renamed fees (like <em>Fuel Adj → Energy Recovery</em> or <em>Period Shipping Adjustments</em>), and duplicate charges — before your 30-day dispute window closes.
           </p>
           <ul class="trust-list">
-            <li><span class="check-dot">✓</span><span><strong>Zero NDA Risk:</strong> Everything executes locally in your browser. Files never leave your computer.</span></li>
-            <li><span class="check-dot">✓</span><span><strong>Split-Shipment Safe:</strong> Composite-key deduplication avoids false positives on multi-parcel orders.</span></li>
-            <li><span class="check-dot">✓</span><span><strong>Ready-to-Send Credit Request:</strong> Exports line-item CSV evidence and drafts a polite dispute email in one click.</span></li>
+            <li><span class="check-dot">✓</span><span><strong>Zero Upload, Zero NDA Risk:</strong> 100% client-side JavaScript — no server upload, no "24-hour deletion" promises to trust, and no $29/invoice paywall.</span></li>
+            <li><span class="check-dot">✓</span><span><strong>Ready for Dec–Jan Surcharge Drift:</strong> Tracks 67 renamed fee aliases (UPS 50 lb AHS, FedEx Remote/Waybill, USPS 11% Fuel) plus native ShipBob &amp; ShipMonk CSV columns.</span></li>
+            <li><span class="check-dot">✓</span><span><strong>Split-Shipment Safe &amp; Dispute-Ready:</strong> Composite-key deduplication avoids false positives and drafts a polite credit request email + line-item CSV in one click.</span></li>
           </ul>
         </div>
 
         <div class="card upload-card">
           <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Upload 3PL billing CSV files">
             <p class="dropzone-title">Drop 3PL billing CSV file(s) here</p>
-            <p class="dropzone-meta">Select 1–6 monthly CSV exports together to detect month-over-month rate drift</p>
+            <p class="dropzone-meta">Native auto-detect for ShipBob, ShipMonk (12-column Billing CSV) &amp; regional 3PLs — select 1–6 monthly CSVs together</p>
             <span class="btn btn-primary btn-sm">Choose CSV File(s)</span>
             <input type="file" id="file-input" accept=".csv,text/csv" multiple class="hidden" />
           </div>
@@ -306,7 +306,7 @@
 
   <footer class="footer">
     <div class="container footer-inner">
-      <span>LedgerDrift · Browser-Only 3PL Billing Audit Tool (No files uploaded to any server).</span>
+      <span>LedgerDrift · Free, Browser-Only 3PL Billing Audit Tool — Zero Files Uploaded, Zero Sign-Up Required.</span>
       <span>Built for DTC &amp; e-commerce ops teams auditing ShipBob, ShipMonk &amp; regional 3PL bills.</span>
     </div>
   </footer>
