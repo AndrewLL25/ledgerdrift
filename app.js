@@ -167,6 +167,7 @@
     { key: 'date', label: 'Transaction Date' },
     { key: 'orderId', label: 'Order ID' },
     { key: 'tracking', label: 'Tracking #' },
+    { key: 'carrier', label: 'Carrier / Method (VTR)' },
     { key: 'quantity', label: 'Quantity / Units' },
     { key: 'invoiceId', label: 'Invoice ID' },
     { key: 'warehouse', label: 'Warehouse / FC' },
@@ -205,6 +206,7 @@
     renderMonthlyChart();
     renderRuleBars();
     renderDriftTable();
+    renderVTRPanel();
     renderFilterPills();
     renderExceptionTable();
     renderDisputeEmail();
@@ -453,6 +455,68 @@
         : 'Want automated monthly 3PL + PDF contract audits?';
   }
 
+  function renderVTRPanel() {
+    const card = $('vtr-card');
+    if (!card || !state.audit || !state.audit.vtrCompliance) return;
+    const vtr = state.audit.vtrCompliance;
+    if (vtr.checkedShipments === 0) {
+      card.classList.add('hidden');
+      return;
+    }
+    card.classList.remove('hidden');
+
+    const badge = $('vtr-badge');
+    const summaryEl = $('vtr-summary');
+    const pillsEl = $('vtr-carriers');
+    const tableWrap = $('vtr-risk-wrap');
+    const tbody = $('vtr-risk-tbody');
+    const copyBtn = $('btn-copy-vtr');
+
+    if (vtr.status === 'critical') {
+      badge.textContent = `AT RISK · ${vtr.vtrPct}% VTR (< 95% Amazon FBM Limit)`;
+      badge.className = 'vtr-badge vtr-critical';
+    } else if (vtr.status === 'warning') {
+      badge.textContent = `WARNING · ${vtr.vtrPct}% VTR (${vtr.riskCount} Flagged)`;
+      badge.className = 'vtr-badge vtr-warn';
+    } else {
+      badge.textContent = `PASS · ${vtr.vtrPct}% Approved Carriers`;
+      badge.className = 'vtr-badge vtr-safe';
+    }
+
+    summaryEl.textContent = `Checked ${vtr.checkedShipments.toLocaleString()} outbound shipments · ${vtr.approvedCount.toLocaleString()} Amazon/Walmart integrated · ${vtr.riskCount.toLocaleString()} unapproved or missing tracking.`;
+
+    pillsEl.innerHTML = vtr.carrierBreakdown
+      .map(
+        (c) =>
+          `<span class="vtr-chip ${c.approved ? 'ok' : 'bad'}">${c.approved ? '✓' : '⚠'} ${escHtml(c.carrier)} <strong>(${c.count})</strong></span>`
+      )
+      .join('');
+
+    if (vtr.riskRows.length === 0) {
+      tableWrap.classList.add('hidden');
+      if (copyBtn) copyBtn.classList.add('hidden');
+      tbody.innerHTML = '';
+    } else {
+      tableWrap.classList.remove('hidden');
+      if (copyBtn) copyBtn.classList.remove('hidden');
+      tbody.innerHTML = vtr.riskRows
+        .slice(0, 50)
+        .map((r) => {
+          const ord = state.anonymize ? maskId(r.orderId) : r.orderId;
+          const trk = state.anonymize && r.tracking !== '—' ? maskId(r.tracking) : r.tracking;
+          return `<tr>
+            <td class="mono">#${r.rowNum}</td>
+            <td class="mono">${escHtml(r.date || '—')}</td>
+            <td class="mono">${escHtml(ord)}</td>
+            <td class="mono">${escHtml(trk)}</td>
+            <td><strong>${escHtml(r.carrier)}</strong></td>
+            <td style="font-size:12.5px;color:var(--danger);">${escHtml(r.issue)}</td>
+          </tr>`;
+        })
+        .join('');
+    }
+  }
+
   // ---- Wire Events ----
   function init() {
     const dropzone = $('dropzone');
@@ -489,6 +553,33 @@
       loadCSVTexts([{ name: 'shipbob_3mo_sample.csv', text: E.buildShipBobSampleCSV() }]);
     });
 
+    const vtrCopyBtn = $('btn-copy-vtr');
+    if (vtrCopyBtn) {
+      vtrCopyBtn.addEventListener('click', () => {
+        if (!state.audit || !state.audit.vtrCompliance) return;
+        const txt = E.generateVTRNotice(state.audit.vtrCompliance, {
+          providerName: $('email-provider').value.trim() || '3PL Account Team',
+          brandName: $('email-brand').value.trim() || '[Your Brand Name]',
+          anonymize: state.anonymize,
+        });
+        if (!txt) return;
+        navigator.clipboard.writeText(txt).then(() => {
+          const old = vtrCopyBtn.textContent;
+          vtrCopyBtn.textContent = 'Copied VTR Notice ✓';
+          setTimeout(() => (vtrCopyBtn.textContent = old), 1800);
+        });
+      });
+    }
+
+    // Deep-link support from SEO landing pages (?demo=shipbob or ?demo=regional)
+    const params = new URLSearchParams(window.location.search);
+    const demoParam = (params.get('demo') || '').toLowerCase();
+    if (demoParam === 'shipbob') {
+      loadCSVTexts([{ name: 'shipbob_3mo_sample.csv', text: E.buildShipBobSampleCSV() }]);
+    } else if (demoParam === 'regional' || demoParam === 'shipmonk') {
+      loadCSVTexts([{ name: 'regional_3pl_sample.csv', text: E.buildRegional3PLSampleCSV() }]);
+    }
+
     // Collapsible config toggle
     $('btn-toggle-config').addEventListener('click', () => {
       const body = $('config-body');
@@ -517,6 +608,7 @@
 
     $('chk-anonymize').addEventListener('change', (e) => {
       state.anonymize = e.target.checked;
+      renderVTRPanel();
       renderExceptionTable();
       renderDisputeEmail();
     });

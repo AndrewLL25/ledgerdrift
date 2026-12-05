@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ledgerdrift.llandrew0925.workers.dev/sitemap.xml

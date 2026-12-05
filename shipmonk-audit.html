@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free ShipMonk Invoice Audit &amp; Billing Reconciliation Tool (Zero Upload) | LedgerDrift</title>
+  <meta name="description" content="Reconcile ShipMonk &amp; regional 3PL billing CSVs locally in your browser. Detect hidden rate drift, special project fees, duplicate charges, Shopify order mismatches, and carrier VTR risks with zero NDA exposure." />
+  <link rel="canonical" href="https://ledgerdrift.llandrew0925.workers.dev/shipmonk-audit.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://ledgerdrift.llandrew0925.workers.dev/shipmonk-audit.html" />
+  <meta property="og:title" content="Free ShipMonk Invoice Audit &amp; Billing Reconciliation Tool | LedgerDrift" />
+  <meta property="og:description" content="Keep independent local billing audits outside your 3PL portal. Reconcile ShipMonk CSVs against your signed rate card and Shopify orders in 10 seconds." />
+  <meta name="twitter:card" content="summary" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Why should DTC brands reconcile ShipMonk billing CSVs locally every month?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Exporting itemized billing CSVs monthly gives you an independent offline audit trail outside the 3PL portal, making it easy to catch silent pick/storage creep, unapproved special project labor, and cancelled order charges before dispute windows expire."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I cross-check ShipMonk billing lines against Shopify Orders without installing a Shopify app?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Drop your ShipMonk billing CSV and your standard Shopify Orders CSV export into LedgerDrift. Everything joins locally in your browser on Order ID with zero store API permissions required."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">LD</span>
+        <span>LedgerDrift</span>
+      </a>
+      <span class="privacy-note">100% Browser-Side · Zero Server Upload</span>
+      <div class="topbar-actions">
+        <a href="index.html?demo=shipmonk" class="btn btn-secondary btn-sm">Try Regional / ShipMonk Demo</a>
+        <a href="index.html" class="btn btn-primary btn-sm">Audit My CSV Free</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="seo-hero">
+      <span class="seo-kicker">SHIPMONK &amp; 3PL RECONCILIATION GUIDE · 2026</span>
+      <h1>Free ShipMonk Invoice Audit Tool: Reconcile Billing CSVs Against Your Rate Card &amp; Shopify Orders</h1>
+      <p class="hero-sub">
+        Don't wait for portal outages or unanswered billing tickets to discover your fulfillment cost per order crept up 18%. Audit your ShipMonk or regional 3PL CSV locally in your browser — zero signup, zero Shopify API access, and instant line-item dispute packets.
+      </p>
+      <div class="seo-cta-row">
+        <a href="index.html" class="btn btn-primary">Upload 3PL Billing CSV (Free)</a>
+        <a href="index.html?demo=shipmonk" class="btn btn-secondary">Load Live 3PL Demo Dataset</a>
+      </div>
+    </section>
+
+    <div class="callout-warn">
+      <strong>Best Practice for High-Growth DTC Brands:</strong> Always download and archive your raw itemized 3PL billing CSVs and Shopify order exports locally at month-end. If a portal outage or account dispute hits, having a dated line-item reconciliation sheet tied to your signed quote speeds up credits dramatically.
+    </div>
+
+    <section class="seo-grid" aria-label="Common ShipMonk and 3PL billing leaks">
+      <article class="card seo-card">
+        <h2>1. Unapproved Special Projects &amp; Compliance Penalties</h2>
+        <p>Line items like <code>Period Shipping Adjustments</code>, <code>Special Project Fee</code>, <code>Label Reorientation Fee</code>, <code>ASN Mismatch Fee</code>, <code>Dock Congestion Surcharge</code>, and <code>Handling Adjustment</code> often appear with zero backup photos. LedgerDrift flags them immediately so you can request proof or credit.</p>
+      </article>
+      <article class="card seo-card">
+        <h2>2. Cancelled &amp; Unmatched Shopify Orders Still Billed</h2>
+        <p>Optional 3-way Shopify CSV matching joins every billed 3PL Order ID against your Shopify export locally in JavaScript, exposing phantom picks, duplicate order charges, and refunded orders billed for fulfillment.</p>
+      </article>
+      <article class="card seo-card">
+        <h2>3. Off-Rate-Card Peak &amp; Carrier Pass-Through Drift</h2>
+        <p>Track when peak demand fees (<code>Origin Demand Fee</code>, <code>Network Peak Fee</code>, <code>Ground Economy Demand Surcharge</code>) linger past Q4 or when base pick &amp; pallet storage rates quietly exceed your signed MSA without a written amendment.</p>
+      </article>
+      <article class="card seo-card">
+        <h2>4. Amazon / Walmart Approved Carrier VTR Audit</h2>
+        <p>Instantly verify that outbound orders weren't quietly downgraded to non-integrated last-mile couriers or billed without valid tracking numbers — protecting your marketplace account health alongside your margin.</p>
+      </article>
+    </section>
+
+    <section class="faq-section" aria-label="ShipMonk Audit FAQ">
+      <h2>ShipMonk &amp; 3PL Audit FAQ</h2>
+      <details class="faq-item" open>
+        <summary>Will LedgerDrift work if my 3PL uses different column headers than ShipBob?</summary>
+        <p>Yes. LedgerDrift natively auto-detects ShipMonk's official 12-column Billing Portal CSV (<code>Subcategory</code>, <code>Total price</code>, <code>Reference</code>, <code>Tracking Number</code>, <code>Warehouse</code>, <code>Description</code>) as well as ShipBob and generic regional 3PL exports (<code>Charge Type</code>, <code>Order Ref</code>, <code>Total Charge</code>), and lets you adjust any column mapping in seconds.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How do I get my 3PL to actually credit overcharges once I find them?</summary>
+        <p>Never send a vague "our bill looks high" email. Attach an itemized CSV with exact Invoice IDs, Order IDs, contracted vs. billed unit rates, and total variance. LedgerDrift exports both the itemized CSV and a polite, CFO-ready credit request email in one click.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>LedgerDrift · Browser-Only 3PL Billing Audit &amp; VTR Compliance Tool.</span>
+      <nav class="footer-links" aria-label="3PL Audit Guides">
+        <a href="index.html">Live 3PL Auditor</a>
+        <a href="shipbob-audit.html">ShipBob Audit Guide</a>
+        <a href="3pl-checklist.html">2026 3PL Audit Checklist</a>
+      </nav>
+    </div>
+  </footer>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c7afafd678ef4394807bdc258eaf353b"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

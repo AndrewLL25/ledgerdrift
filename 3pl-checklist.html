@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 3PL Invoice Audit Checklist (14 Hidden Billing Leaks &amp; Free CSV Checker) | LedgerDrift</title>
+  <meta name="description" content="Interactive 14-point 3PL invoice reconciliation checklist for DTC and e-commerce brands. Catch silent pick rate drift, renamed fuel/peak surcharges, duplicate storage, Shopify order mismatches, and Amazon FBM VTR carrier switches." />
+  <link rel="canonical" href="https://ledgerdrift.llandrew0925.workers.dev/3pl-checklist.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://ledgerdrift.llandrew0925.workers.dev/3pl-checklist.html" />
+  <meta property="og:title" content="2026 3PL Invoice Audit Checklist (14 Hidden Leaks) | LedgerDrift" />
+  <meta property="og:description" content="Check off all 14 silent 3PL billing leaks in your monthly fulfillment invoices — or automate the entire check in 10 seconds inside your browser." />
+  <meta name="twitter:card" content="summary" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How often should an e-commerce brand audit its 3PL invoices?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Audit raw itemized 3PL billing CSVs at least once a month (within 15 days of statement issue) so every dispute is filed well inside standard 30-day 3PL billing dispute deadlines."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What are the most common hidden overcharges on 3PL invoices in 2026?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The highest-frequency leaks are silent base pick/storage rate creep, renamed fuel or peak demand surcharges (such as Fuel Adj becoming Energy Recovery or Origin Demand Fee), month-end cutoff duplicate storage, unapproved compliance/special project labor fees, cancelled orders still billed, and silent downgrades to non-approved carriers."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">LD</span>
+        <span>LedgerDrift</span>
+      </a>
+      <span class="privacy-note">Interactive Checklist · 100% Free</span>
+      <div class="topbar-actions">
+        <a href="index.html?demo=shipbob" class="btn btn-secondary btn-sm">Run Live Demo</a>
+        <a href="index.html" class="btn btn-primary btn-sm">Automate This Check</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="seo-hero">
+      <span class="seo-kicker">INTERACTIVE 2026 PLAYBOOK · 14 BILLING LEAKS</span>
+      <h1>The 2026 3PL Invoice Audit Checklist: 14 Silent Leaks to Check Every Month</h1>
+      <p class="hero-sub">
+        If your fulfillment cost per order crept up 15–25% while order volume stayed flat, it is rarely one giant mistake — it is rate drift spread across 500 CSV rows. Use this interactive checklist every month, or run most of it automatically in 10 seconds locally in your browser.
+      </p>
+      <div class="seo-cta-row">
+        <a href="index.html" class="btn btn-primary">Run Automated Browser Audit (Zero Upload)</a>
+        <span class="preset-tag mono" id="progress-badge" style="align-self:center;padding:8px 12px;">0 / 14 Checked</span>
+      </div>
+    </section>
+
+    <section class="checklist-stack" id="checklist" aria-label="14-point 3PL audit checklist">
+      <label class="check-row"><input type="checkbox" /><div><div class="check-title">1. Base Pick &amp; Pack Rate Creep</div><div class="check-desc">Verify unit pick rates against your signed quote — mid-month creep (e.g., $2.50 → $2.75 → $2.95) happens silently without a signed rate amendment.</div></div></label>
+      <label class="check-row"><input type="checkbox" /><div><div class="check-title">2. Renamed Fuel &amp; Energy Surcharges</div><div class="check-desc">Normalize labels like <code>Fuel Adjustment</code>, <code>Energy Recovery Fee</code>, <code>Carrier Index Fee</code>, <code>Transportation Adjustment</code>, and <code>Carbon Adjustment</code> across 3 months so VLOOKUPs don't go blind.</div></div></label>
+      <label class="check-row"><input type="checkbox" /><div><div class="check-title">3. "Zombie" Peak &amp; Demand Surcharges After Q4</div><div class="check-desc">Track <code>Peak Season Surcharge</code>, <code>Origin Demand Fee</code>, <code>Network Peak Fee</code>, and <code>Ground Economy Demand Surcharge</code> to make sure seasonal fees actually drop off in Q1.</div></div></label>
+      <label class="check-row"><input type="checkbox" /><div><div class="check-title">4. Duplicate Picks &amp; Carrier Rebills (Split-Shipment Safe)</div><div class="check-desc">Deduplicate using a composite key of <code>Order ID + Tracking # + Normalized Fee + Amount</code> so valid split shipments pass while true same-tracking rebills pop out.</div></div></label>
+      <label class="check-row"><input type="checkbox" /><div><div class="check-title">5. Month-End Cutoff Double-Billed Storage</div><div class="check-desc">Check whether the exact same pallet or bin count was billed twice across a month-end cutoff or after inventory was already transferred out.</div></div></label>
+      <label class="check-row"><input type="checkbox" /><div><div class="check-title">6. Peak vs. Average Storage Fine Print</div><div class="check-desc">Confirm whether your 3PL switched shelf/bin billing to full pallet billing or peak daily snapshot billing instead of your contracted method.</div></div></label>
+      <label class="check-row"><input type="checkbox" /><div><div class="check-title">7. Uncontracted Portal, Tech &amp; Account Admin Fees</div><div class="check-desc">Flag surprise recurring line items like <code>Technology Portal Fee</code>, <code>Account Management Fee</code>, <code>Administrative Fee</code>, or <code>Operational Surcharge</code> not authorized in your MSA.</div></div></label>
+      <label class="check-row"><input type="checkbox" /><div><div class="check-title">8. Unapproved Compliance &amp; Special Project Penalties</div><div class="check-desc">Demand photo/ASN backup proof for every <code>Special Projects Fee</code>, <code>Label Reorientation Fee</code>, <code>ASN Mismatch Fee</code>, <code>Dock Congestion Surcharge</code>, or <code>Handling Adjustment</code>.</div></div></label>
+      <label class="check-row"><input type="checkbox" /><div><div class="check-title">9. Cancelled or Refunded Shopify Orders Still Billed</div><div class="check-desc">Join your 3PL billing CSV against your Shopify Orders export on Order ID to catch fulfillment &amp; postage billed on orders that never shipped.</div></div></label>
+      <label class="check-row"><input type="checkbox" /><div><div class="check-title">10. Silent Carrier Switches &amp; Amazon FBM VTR Risk</div><div class="check-desc">Check outbound shipments for non-integrated carriers (UniUni, GOFO, SpeedX, PiggyShip) or blank tracking numbers that can push Amazon VTR below 95%.</div></div></label>
+      <label class="check-row"><input type="checkbox" /><div><div class="check-title">11. Shipping Outliers &amp; DIM Weight Inflation</div><div class="check-desc">Flag parcels exceeding your per-order shipping cap — oversized box selection on light SKUs routinely adds 15–40% in dimensional weight penalties.</div></div></label>
+      <label class="check-row"><input type="checkbox" /><div><div class="check-title">12. Avoidable 3% Credit Card Surcharges</div><div class="check-desc">Spot recurring 3% payment processing fees ($50–$500+/mo) that can be eliminated immediately by switching to ACH/wire billing.</div></div></label>
+      <label class="check-row"><input type="checkbox" /><div><div class="check-title">13. New 2026–2027 Carrier Misc Fees</div><div class="check-desc">Watch for emerging carrier add-ons like <code>Protected Delivery PIN</code>, <code>Paper Document Fee</code>, <code>Air Waybill Fee</code>, and non-compliant USPS label penalties.</div></div></label>
+      <label class="check-row"><input type="checkbox" /><div><div class="check-title">14. File Itemized Disputes Within the 30-Day Window</div><div class="check-desc">Always send an itemized CSV with exact Order IDs, Invoice IDs, and contracted vs. billed totals within 15–30 days so credits are approved on the next statement.</div></div></label>
+    </section>
+
+    <section class="card seo-card" style="margin-bottom:36px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;">
+      <div>
+        <h2>Want to Run Steps 1–14 Automatically in 10 Seconds?</h2>
+        <p>Drop 1–3 months of 3PL CSVs into LedgerDrift locally in your browser — zero signup, zero server upload, instant credit dispute email.</p>
+      </div>
+      <a href="index.html" class="btn btn-primary">Launch Free Browser Auditor →</a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>LedgerDrift · Browser-Only 3PL Billing Audit &amp; VTR Compliance Tool.</span>
+      <nav class="footer-links" aria-label="3PL Audit Guides">
+        <a href="index.html">Live 3PL Auditor</a>
+        <a href="shipbob-audit.html">ShipBob Audit Guide</a>
+        <a href="shipmonk-audit.html">ShipMonk Audit Guide</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const boxes = Array.from(document.querySelectorAll('#checklist input[type="checkbox"]'));
+      const badge = document.getElementById('progress-badge');
+      function update() {
+        const done = boxes.filter((b) => b.checked).length;
+        badge.textContent = done + ' / ' + boxes.length + ' Checked';
+        boxes.forEach((b) => b.closest('.check-row').classList.toggle('done', b.checked));
+      }
+      boxes.forEach((b) => b.addEventListener('change', update));
+    })();
+  </script>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c7afafd678ef4394807bdc258eaf353b"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

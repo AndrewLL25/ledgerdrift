@@ -106,4 +106,30 @@ const smRuleSum = Math.round(smAudit.ruleSummary.reduce((s, r) => s + r.amount, 
 assert.strictEqual(smRuleSum, smAudit.summary.recoverableTotal, 'ShipMonk penny reconciliation');
 assert.strictEqual(smAudit.renamedAlerts.length, 2, 'Expected 2 ShipMonk renamed-fee alerts (Fuel + Peak)');
 
-console.log(`PASS: ${aliasCount} FEE_ALIASES verified, ShipBob ($871.07) & Regional ($369.49) zero-regression, ShipMonk 12-col & renamed drift OK.`);
+// 6. Verify #46 Amazon / Walmart FBM Carrier VTR Compliance Audit
+assert.strictEqual(sbAudit.vtrCompliance.status, 'safe', 'ShipBob sample should pass VTR');
+assert.strictEqual(sbAudit.vtrCompliance.vtrPct, 100, 'ShipBob sample VTR should be 100%');
+assert.strictEqual(regAudit.vtrCompliance.status, 'safe', 'Regional sample should pass VTR');
+
+const vtrCSV = [
+  'Invoice ID,Transaction Date,Order ID,Tracking Number,Carrier,Transaction Type,Quantity,Invoice Amount',
+  'INV-1,2026-11-10,AMZ-1,1Z999AA10123456784,UPS Ground,Shipping,1,9.50',
+  'INV-1,2026-11-10,AMZ-2,9400111899223344556677,USPS Ground Advantage,Shipping,1,6.20',
+  'INV-1,2026-11-11,AMZ-3,UUS55A987654321,UniUni,Shipping,1,5.10',
+  'INV-1,2026-11-11,AMZ-4,GFUS1234567890,GOFO Express,Shipping,1,5.40',
+  'INV-1,2026-11-12,AMZ-5,,UPS Ground,Shipping,1,9.10',
+  'INV-1,2026-11-12,AMZ-6,SPX9988776655,SpeedX,Shipping,1,5.30',
+].join('\n');
+
+const vtrParsed = eng.parseCSV(vtrCSV);
+const vtrCol = eng.detectColumns(vtrParsed.headers).mapping;
+assert.strictEqual(vtrCol.carrier, 'Carrier', 'Carrier column auto-detected');
+const vtrAudit = eng.runAudit(vtrParsed.rows, vtrCol, eng.DEFAULT_RATE_CARD);
+assert.strictEqual(vtrAudit.vtrCompliance.checkedShipments, 6, 'Checked 6 shipments');
+assert.strictEqual(vtrAudit.vtrCompliance.approvedCount, 2, 'Only UPS + USPS approved');
+assert.strictEqual(vtrAudit.vtrCompliance.riskCount, 4, '3 unapproved carriers + 1 missing tracking');
+assert.strictEqual(vtrAudit.vtrCompliance.status, 'critical', '33.3% VTR must be critical');
+const vtrNotice = eng.generateVTRNotice(vtrAudit.vtrCompliance, { providerName: 'ShipBob Support', brandName: 'TestBrand' });
+assert.ok(vtrNotice.includes('UniUni') && vtrNotice.includes('MISSING_TRACKING'), 'VTR notice lists flagged shipments');
+
+console.log(`PASS: ${aliasCount} FEE_ALIASES verified, ShipBob ($871.07) & Regional ($369.49) zero-regression, ShipMonk 12-col & VTR compliance (4/6 risks caught) OK.`);

@@ -118,6 +118,7 @@
     amount: [/invoice\s*amount/i, /total\s*(amount|charge|cost|fee|price)/i, /billed\s*amount/i, /^amount$/i, /^charge$/i, /^cost$/i, /extended\s*price/i, /^total$/i],
     quantity: [/qty/i, /quantity/i, /units/i, /items/i, /picks/i, /count/i],
     warehouse: [/fulfillment\s*center/i, /warehouse/i, /facility/i, /location/i, /fc/i],
+    carrier: [/carrier/i, /shipping\s*method/i, /service\s*level/i, /ship\s*via/i, /courier/i],
     notes: [/detail/i, /memo/i, /notes?/i, /comment/i, /sku/i, /description/i],
   };
 
@@ -391,6 +392,7 @@
       const amount = colMap.amount ? parseMoney(r[colMap.amount]) : 0;
       const qty = colMap.quantity ? parseQty(r[colMap.quantity]) : 1;
       const warehouse = colMap.warehouse ? String(r[colMap.warehouse] || '').trim() : 'Primary FC';
+      const carrier = colMap.carrier ? String(r[colMap.carrier] || '').trim() : '';
       const notes = colMap.notes ? String(r[colMap.notes] || '').trim() : '';
       const unitRate = qty > 0 ? amount / qty : amount;
       const feeInfo = classifyFee(rawFee);
@@ -409,6 +411,7 @@
         qty,
         unitRate,
         warehouse,
+        carrier,
         notes,
       };
     });
@@ -713,6 +716,8 @@
       ruleBuckets[f.ruleCode].amount = round2(ruleBuckets[f.ruleCode].amount + f.overcharge);
     }
 
+    const vtrCompliance = auditCarrierVTR(normalized);
+
     return {
       summary: {
         totalRows: normalized.length,
@@ -731,9 +736,165 @@
       categoryBreakdown,
       driftInsights,
       renamedAlerts,
+      vtrCompliance,
       ruleSummary: Object.values(ruleBuckets).sort((a, b) => b.amount - a.amount),
       flags,
     };
+  }
+
+  // ---- 6b. Amazon / Walmart Approved Carrier VTR Compliance Audit (#46) ----
+  const APPROVED_VTR_CARRIERS = [
+    { name: 'UPS', textRx: /\bups\b|united\s*parcel/i, trackRx: /^1Z[0-9A-Z]{10,}$/i },
+    { name: 'USPS', textRx: /\busps\b|postal\s*service|ground\s*advantage|priority\s*mail|first\s*class/i, trackRx: /^(9[2345]\d{18,22}|9400\d{7,}|[0-9]{20,22})$/ },
+    { name: 'FedEx', textRx: /\bfed\s?ex\b/i, trackRx: /^(\d{12}|\d{15}|\d{20}|\d{22})$/ },
+    { name: 'DHL', textRx: /\bdhl\b/i, trackRx: /^(JD\d{14,}|GM\d{14,}|\d{10})$/i },
+    { name: 'Amazon Shipping', textRx: /amazon\s*shipping|\bamzl\b|\bswa\b/i, trackRx: /^TBA\d{9,}$/i },
+    { name: 'OnTrac / LaserShip', textRx: /ontrac|lasership/i, trackRx: /^(1LS|C\d{14}|D\d{14})/i },
+    { name: 'OSM Worldwide', textRx: /\bosm\b/i, trackRx: null },
+    { name: 'GLS', textRx: /\bgls\b/i, trackRx: null },
+    { name: 'Pitney Bowes', textRx: /pitney\s*bowes/i, trackRx: null },
+    { name: 'Canada Post', textRx: /canada\s*post/i, trackRx: null },
+    { name: 'Spee-Dee', textRx: /spee-?dee/i, trackRx: null },
+  ];
+
+  const UNAPPROVED_VTR_CARRIERS = [
+    { name: 'UniUni', textRx: /\buniuni\b/i, trackRx: /^UUS[0-9A-Z]{8,}$/i },
+    { name: 'GOFO Express', textRx: /\bgofo\b/i, trackRx: /^GFUS[0-9A-Z]{8,}$/i },
+    { name: 'PiggyShip', textRx: /piggy\s*ship/i, trackRx: /^PG[0-9A-Z]{8,}$/i },
+    { name: 'SpeedX', textRx: /\bspeedx\b/i, trackRx: /^SPX[0-9A-Z]{8,}$/i },
+    { name: 'Veho', textRx: /\bveho\b/i, trackRx: null },
+    { name: 'Better Trucks', textRx: /better\s*trucks/i, trackRx: null },
+    { name: 'Hailify', textRx: /\bhailify\b/i, trackRx: null },
+    { name: 'Cirro / YunExpress', textRx: /\bcirro\b|yun\s*express/i, trackRx: /^YT\d{12,}$/i },
+    { name: 'Swyft', textRx: /\bswyft\b/i, trackRx: null },
+    { name: 'Yanwen', textRx: /\byanwen\b/i, trackRx: /^YW[0-9A-Z]{8,}$/i },
+    { name: '4PX / Cainiao', textRx: /\b4px\b|cainiao/i, trackRx: /^(4PX|LP\d{12,})/i },
+    { name: 'J&T Express', textRx: /j\s*&\s*t/i, trackRx: null },
+    { name: 'AxleHire', textRx: /axlehire/i, trackRx: null },
+    { name: 'Pandion', textRx: /\bpandion\b/i, trackRx: null },
+  ];
+
+  function auditCarrierVTR(normalized) {
+    const shipments = normalized.filter(
+      (item) => item.canonicalFee === 'Shipping / Postage' && item.amount > 0 && item.orderId !== ''
+    );
+    const riskRows = [];
+    const carrierMap = new Map();
+    let approvedCount = 0;
+
+    for (const item of shipments) {
+      const trk = String(item.tracking || '').trim();
+      const explicitCarrier = String(item.carrier || '').trim();
+      const searchText = `${explicitCarrier} ${item.notes || ''}`.trim();
+
+      const trackInvalid = !trk || /^(n\/a|none|null|tbd|-+|0+)$/i.test(trk) || trk.length < 7;
+      if (trackInvalid) {
+        const cLabel = explicitCarrier || 'Missing Tracking';
+        bumpCarrier(carrierMap, cLabel, false);
+        riskRows.push({
+          rowNum: item.rowNum,
+          invoiceId: item.invoiceId,
+          date: item.rawDate,
+          orderId: item.orderId,
+          tracking: trk || '—',
+          carrier: cLabel,
+          issueCode: 'MISSING_TRACKING',
+          issue: 'Missing or invalid tracking number — counts directly against Amazon FBM 95% VTR threshold.',
+        });
+        continue;
+      }
+
+      const unapprovedMatch = UNAPPROVED_VTR_CARRIERS.find(
+        (c) => (searchText && c.textRx.test(searchText)) || (c.trackRx && c.trackRx.test(trk))
+      );
+      if (unapprovedMatch) {
+        bumpCarrier(carrierMap, unapprovedMatch.name, false);
+        riskRows.push({
+          rowNum: item.rowNum,
+          invoiceId: item.invoiceId,
+          date: item.rawDate,
+          orderId: item.orderId,
+          tracking: trk,
+          carrier: explicitCarrier || unapprovedMatch.name,
+          issueCode: 'UNAPPROVED_CARRIER',
+          issue: `Non-integrated carrier (${unapprovedMatch.name}) detected — silent 3PL carrier switches can push Amazon FBM VTR below 95% and trigger category suspension.`,
+        });
+        continue;
+      }
+
+      const approvedByText = searchText
+        ? APPROVED_VTR_CARRIERS.find((c) => c.textRx.test(searchText))
+        : null;
+      const approvedByTrack = APPROVED_VTR_CARRIERS.find((c) => c.trackRx && c.trackRx.test(trk));
+      const approvedMatch = approvedByText || approvedByTrack;
+
+      if (approvedMatch) {
+        approvedCount += 1;
+        bumpCarrier(carrierMap, approvedMatch.name, true);
+      } else if (explicitCarrier) {
+        bumpCarrier(carrierMap, explicitCarrier, false);
+        riskRows.push({
+          rowNum: item.rowNum,
+          invoiceId: item.invoiceId,
+          date: item.rawDate,
+          orderId: item.orderId,
+          tracking: trk,
+          carrier: explicitCarrier,
+          issueCode: 'UNVERIFIED_CARRIER',
+          issue: `Carrier "${explicitCarrier}" is not on the standard Amazon US integrated carrier whitelist — verify VTR eligibility before routing FBM orders.`,
+        });
+      } else {
+        approvedCount += 1;
+        bumpCarrier(carrierMap, 'Standard Parcel (Unspecified Carrier)', true);
+      }
+    }
+
+    const checkedShipments = shipments.length;
+    const riskCount = riskRows.length;
+    const vtrPct = checkedShipments > 0 ? round1((approvedCount / checkedShipments) * 100) : 100;
+    let status = 'safe';
+    if (checkedShipments > 0 && vtrPct < 95) status = 'critical';
+    else if (riskCount > 0) status = 'warning';
+
+    return {
+      checkedShipments,
+      approvedCount,
+      riskCount,
+      vtrPct,
+      status,
+      carrierBreakdown: Array.from(carrierMap.values()).sort((a, b) => b.count - a.count),
+      riskRows,
+    };
+  }
+
+  function bumpCarrier(map, name, approved) {
+    const key = `${name}||${approved ? '1' : '0'}`;
+    if (!map.has(key)) map.set(key, { carrier: name, count: 0, approved });
+    map.get(key).count += 1;
+  }
+
+  function generateVTRNotice(vtr, opts) {
+    const o = Object.assign({ providerName: '3PL Account Team', brandName: '[Your Brand Name]', anonymize: false }, opts);
+    if (!vtr || vtr.riskCount === 0) return '';
+    const lines = [];
+    lines.push(`Subject: URGENT — Unapproved Carrier / Tracking Compliance Audit (${vtr.riskCount} Shipments · ${vtr.vtrPct}% VTR)`);
+    lines.push('');
+    lines.push(`Hi ${o.providerName},`);
+    lines.push('');
+    lines.push(`During our shipment and billing reconciliation, we flagged ${vtr.riskCount} of ${vtr.checkedShipments} outbound orders (estimated Valid Tracking Rate: ${vtr.vtrPct}%, vs. Amazon/Walmart 95% minimum threshold) shipped with non-integrated carriers or missing tracking numbers.`);
+    lines.push('');
+    lines.push('Sample Flagged Shipments:');
+    vtr.riskRows.slice(0, 8).forEach((r) => {
+      const ord = o.anonymize ? maskId(r.orderId) : r.orderId;
+      const trk = o.anonymize && r.tracking !== '—' ? maskId(r.tracking) : r.tracking;
+      lines.push(`- [Row ${r.rowNum} | ${r.date} | Order ${ord}] Carrier: ${r.carrier} | Tracking: ${trk} — ${r.issueCode}`);
+    });
+    lines.push('');
+    lines.push('Please confirm immediately that all marketplace/FBM orders are locked strictly to approved integrated carriers (UPS, USPS, FedEx, DHL, OnTrac) and provide corrected carrier confirmation or credit for any unauthorized service downgrades.');
+    lines.push('');
+    lines.push('Best regards,');
+    lines.push(o.brandName);
+    return lines.join('\n');
   }
 
   // ---- 7. Dispute Email & CSV Export Generators ----
@@ -923,7 +1084,9 @@
     classifyFee,
     DEFAULT_RATE_CARD,
     runAudit,
+    auditCarrierVTR,
     generateDisputeEmail,
+    generateVTRNotice,
     generateAuditCSV,
     buildShipBobSampleCSV,
     buildRegional3PLSampleCSV,
