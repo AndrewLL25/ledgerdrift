@@ -10,7 +10,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://ledgerdrift.llandrew0925.workers.dev/" />
   <meta property="og:title" content="LedgerDrift — Free 3PL Invoice Audit, Rate-Drift &amp; VTR Checker" />
-  <meta property="og:description" content="100% browser-local 3PL invoice auditor for ShipBob, ShipMonk (12-column Billing CSV), and regional 3PLs. Detect silent rate creep, 67 renamed surcharges, duplicate charges, and Amazon FBM carrier VTR risks with zero upload." />
+  <meta property="og:description" content="100% browser-local 3PL invoice auditor for ShipBob, ShipMonk, Flexport, ShipHero, Extensiv &amp; Red Stag. Detect silent rate creep, 107 renamed surcharges, duplicate charges, and Amazon FBM carrier VTR risks with zero upload." />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="LedgerDrift — Free 3PL Invoice Audit &amp; Rate-Drift Checker" />
   <meta name="twitter:description" content="Audit 1–6 months of 3PL billing CSVs locally in your browser in 10 seconds. Zero upload, zero $29/file paywall, zero NDA exposure." />
@@ -28,7 +28,7 @@
       "price": "0",
       "priceCurrency": "USD"
     },
-    "description": "100% client-side browser tool to audit 3PL billing CSVs from ShipBob, ShipMonk (native 12-column Billing CSV), and regional fulfillment centers for silent rate drift, 67 renamed 2026–2027 surcharges, duplicate charges, Shopify order mismatches, and Amazon FBM carrier VTR risks with zero upload."
+    "description": "100% client-side browser tool to audit 3PL billing CSVs from ShipBob, ShipMonk, Flexport, ShipHero, Extensiv, Red Stag, and regional fulfillment centers for silent rate drift, 107 renamed 2026–2027 surcharges, duplicate charges, Shopify order mismatches, and Amazon FBM carrier VTR risks with zero upload."
   }
   </script>
 </head>
@@ -59,7 +59,7 @@
           </p>
           <ul class="trust-list">
             <li><span class="check-dot">✓</span><span><strong>Zero Upload, Zero NDA Risk:</strong> 100% client-side JavaScript — no server upload, no "24-hour deletion" promises to trust, and no $29/invoice paywall.</span></li>
-            <li><span class="check-dot">✓</span><span><strong>Ready for Dec–Jan Surcharge Drift:</strong> Tracks 67 renamed fee aliases (UPS 50 lb AHS, FedEx Remote/Waybill, USPS 11% Fuel) plus native ShipBob &amp; ShipMonk CSV columns.</span></li>
+            <li><span class="check-dot">✓</span><span><strong>Ready for Dec–Jan Surcharge Drift:</strong> Tracks 107 renamed fee aliases (UPS 50 lb AHS, FedEx Remote/Waybill, USPS 11% Fuel, DSKU minimums) plus 6 native 3PL CSV presets.</span></li>
             <li><span class="check-dot">✓</span><span><strong>Split-Shipment Safe &amp; VTR-Protected:</strong> Composite-key deduplication + Amazon FBM carrier VTR check, with 1-click dispute email &amp; CSV evidence.</span></li>
           </ul>
         </div>
@@ -67,7 +67,7 @@
         <div class="card upload-card">
           <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Upload 3PL billing CSV files">
             <p class="dropzone-title">Drop 3PL billing CSV file(s) here</p>
-            <p class="dropzone-meta">Native auto-detect for ShipBob, ShipMonk (12-column Billing CSV) &amp; regional 3PLs — select 1–6 monthly CSVs together</p>
+            <p class="dropzone-meta">Auto-detects ShipBob, ShipMonk, Flexport, ShipHero, Extensiv &amp; Red Stag CSVs — select 1–6 monthly files together</p>
             <span class="btn btn-primary btn-sm">Choose CSV File(s)</span>
             <input type="file" id="file-input" accept=".csv,text/csv" multiple class="hidden" />
           </div>
@@ -134,6 +134,9 @@
           <label><input type="checkbox" id="rc-allowCard" /> Contract authorizes 3% Credit Card Surcharges</label>
           <label><input type="checkbox" id="rc-allowAdmin" /> Contract authorizes Portal / Tech / Admin Fees</label>
         </div>
+        <p style="margin:8px 0 0;font-size:12px;color:var(--ink-soft);">
+          Tip: On USD credit-card accounts (e.g., ShipBob), 3% card fees are often baked directly into bin/pallet storage &amp; accessorial line items (e.g., $40.00 pallet → $41.20). Enter your pre-card contracted base rate above to expose hidden 3% markups.
+        </p>
 
         <details id="col-map-details" style="margin-top:14px;">
           <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--ink-muted);">Adjust CSV Column Mapping (Auto-Detected)</summary>

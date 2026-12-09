@@ -10,6 +10,7 @@ const expectedMap = {
   fuel_surcharge: 'Fuel / Energy Surcharge',
   payment_card_surcharge: 'Payment / Card Surcharge',
   admin_tech_fee: 'Account / Tech / Admin Fee',
+  storage_penalty_fee: 'Storage Penalty / Minimum Fee',
   compliance_exception_fee: 'Compliance / Exception Fee',
   carrier_misc_surcharge: 'Carrier Surcharge / Adjustment',
 };
@@ -132,4 +133,53 @@ assert.strictEqual(vtrAudit.vtrCompliance.status, 'critical', '33.3% VTR must be
 const vtrNotice = eng.generateVTRNotice(vtrAudit.vtrCompliance, { providerName: 'ShipBob Support', brandName: 'TestBrand' });
 assert.ok(vtrNotice.includes('UniUni') && vtrNotice.includes('MISSING_TRACKING'), 'VTR notice lists flagged shipments');
 
-console.log(`PASS: ${aliasCount} FEE_ALIASES verified, ShipBob ($871.07) & Regional ($369.49) zero-regression, ShipMonk 12-col & VTR compliance (4/6 risks caught) OK.`);
+// 7. Verify ShipBob 10-col (Fee Type vs Transaction Type + Credit sign), Flexport, ShipHero, Extensiv, Red Stag
+const sb10CSV = [
+  'Transaction ID,Invoice Date,Invoice Type,Transaction Type,Fee Type,Store Order ID,Tracking Number,Billed Weight,Charge For Date,Amount',
+  'TX-1,2026-12-01,Additional Fees,Charge,Per Pick Fee,SB-101,1Z999AA10123456784,1.5,2026-11-30,2.50',
+  'TX-2,2026-12-01,Shipping,Charge,Shipping Correction Surcharge,SB-101,1Z999AA10123456784,3.0,2026-11-30,14.20',
+  'TX-3,2026-12-02,Credits,Credit,Per Pick Fee,SB-101,1Z999AA10123456784,1.5,2026-11-30,12.50',
+].join('\n');
+const sb10Parsed = eng.parseCSV(sb10CSV);
+const sb10Det = eng.detectColumns(sb10Parsed.headers);
+assert.strictEqual(sb10Det.preset, 'ShipBob Transactions Export (10-Col)', 'ShipBob 10-col preset');
+assert.strictEqual(sb10Det.mapping.feeType, 'Fee Type', 'ShipBob 10-col picks Fee Type over Transaction Type');
+assert.strictEqual(sb10Det.mapping.orderId, 'Store Order ID', 'ShipBob 10-col Store Order ID');
+const sb10Audit = eng.runAudit(sb10Parsed.rows, sb10Det.mapping, eng.DEFAULT_RATE_CARD);
+assert.strictEqual(sb10Audit.summary.totalCredits, 12.5, 'Positive Credit row normalized to totalCredits');
+assert.strictEqual(sb10Audit.summary.recoverableTotal, 14.2, 'Only Shipping Correction Surcharge flagged');
+
+const flexCSV = [
+  'Invoice Number,Charge Category,Charge Description,DSKU,MSKU,Order ID,QTY,Shipping weight (lbs),Service Level,Charged Date,Amount',
+  'FLX-9001,STORAGE,Minimum Storage Charge per DSKU,D12345678901,SKU-A,,1,0,Standard,2026-12-01,3.10',
+  'FLX-9001,STORAGE,Reserve Storage,D12345678901,SKU-A,,1,0,Standard,2026-12-01,15.00',
+].join('\n');
+const flexParsed = eng.parseCSV(flexCSV);
+const flexDet = eng.detectColumns(flexParsed.headers);
+assert.strictEqual(flexDet.preset, 'Flexport Fulfillment Export', 'Flexport preset');
+assert.strictEqual(flexDet.mapping.feeType, 'Charge Description', 'Flexport Charge Description');
+assert.strictEqual(flexDet.mapping.invoiceId, 'Invoice Number', 'Flexport Invoice Number');
+assert.strictEqual(flexDet.mapping.carrier, 'Service Level', 'Flexport Service Level');
+assert.strictEqual(eng.classifyFee('Reserve Storage').canonical, 'Storage (Pallet / Bin)', 'Reserve Storage stays Storage');
+assert.strictEqual(eng.classifyFee('Minimum Storage Charge per DSKU').canonical, 'Storage Penalty / Minimum Fee', 'DSKU minimum caught as penalty');
+
+const shDet = eng.detectColumns(['bill_id','bill_status','bill_profile_name','bill_customer_name','bill_amount','bill_billing_period_start','bill_billing_period_end','tracking_number','carrier','service_level','billed_weight','zone','base_charge','surcharges','total_cost','description']);
+assert.strictEqual(shDet.preset, 'ShipHero Billing Export', 'ShipHero preset');
+assert.strictEqual(shDet.mapping.invoiceId, 'bill_id', 'ShipHero bill_id');
+assert.strictEqual(shDet.mapping.amount, 'total_cost', 'ShipHero total_cost');
+assert.strictEqual(shDet.mapping.carrier, 'carrier', 'ShipHero carrier');
+
+const extDet = eng.detectColumns(['InvoiceNumber','InvoiceDate','LineNo','ChargeCode','Description','Quantity','Rate','ExtAmount','OrderNo','ReceiptNo','SKU','PalletCount','StorageDays']);
+assert.strictEqual(extDet.preset, 'Extensiv (3PL Central) Export', 'Extensiv preset');
+assert.strictEqual(extDet.mapping.feeType, 'ChargeCode', 'Extensiv ChargeCode');
+assert.strictEqual(extDet.mapping.amount, 'ExtAmount', 'Extensiv ExtAmount');
+assert.strictEqual(extDet.mapping.orderId, 'OrderNo', 'Extensiv OrderNo');
+
+const rsDet = eng.detectColumns(['ClientReferenceID','OrderNumber','TrackingNumber','SKU','FeeType','Weight','Length','Width','Height','CubicFeet','UnitCost','QuantityBilled','TotalCharge','OrderDate','ShipDate','BillingPeriod']);
+assert.strictEqual(rsDet.preset, 'Red Stag Fulfillment Export', 'Red Stag preset');
+assert.strictEqual(rsDet.mapping.feeType, 'FeeType', 'Red Stag FeeType');
+assert.strictEqual(rsDet.mapping.amount, 'TotalCharge', 'Red Stag TotalCharge');
+assert.strictEqual(rsDet.mapping.orderId, 'OrderNumber', 'Red Stag OrderNumber');
+assert.strictEqual(rsDet.mapping.quantity, 'QuantityBilled', 'Red Stag QuantityBilled');
+
+console.log(`PASS: ${aliasCount} FEE_ALIASES verified, ShipBob ($871.07) & Regional ($369.49) zero-regression, 6-3PL presets & VTR compliance (4/6 risks caught) OK.`);

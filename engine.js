@@ -108,18 +108,18 @@
     return 'Unknown';
   }
 
-  // ---- 3. Fuzzy Header Auto-Detector (ShipBob, ShipMonk, Generic 3PL) ----
+  // ---- 3. Fuzzy Header Auto-Detector (ShipBob, ShipMonk, Flexport, ShipHero, Extensiv, Red Stag, Generic 3PL) ----
   const COLUMN_PATTERNS = {
-    invoiceId: [/invoice\s*(id|#|no|num)/i, /^inv$/i, /bill\s*(id|#|no)/i],
-    date: [/transaction\s*date/i, /invoice\s*date/i, /ship\s*date/i, /billing\s*date/i, /^date$/i, /created/i],
-    orderId: [/order\s*(id|#|no|num|ref)/i, /reference\s*(id|#)/i, /shopify\s*order/i, /^order$/i, /^reference$/i],
-    tracking: [/tracking\s*(#|num|no|id)?/i, /shipment\s*id/i, /waybill/i],
-    feeType: [/transaction\s*type/i, /charge\s*(type|code|name|category)/i, /fee\s*(type|name|code)/i, /service\s*(type|name)/i, /sub-?category/i, /description/i, /line\s*item/i, /category/i, /^transaction$/i],
-    amount: [/invoice\s*amount/i, /total\s*(amount|charge|cost|fee|price)/i, /billed\s*amount/i, /^amount$/i, /^charge$/i, /^cost$/i, /extended\s*price/i, /^total$/i],
+    invoiceId: [/invoice[\s_]*(id|#|no|num)/i, /^inv$/i, /bill[\s_]*(id|#|no|num)/i],
+    date: [/transaction[\s_]*date/i, /invoice[\s_]*date/i, /ship[\s_]*date/i, /billing[\s_]*date/i, /billed[\s_]*date/i, /charg(ed|e[\s_]*for)[\s_]*date/i, /order[\s_]*date/i, /^date$/i, /created/i, /bill(ing)?[\s_]*period[\s_]*(end|start)/i],
+    orderId: [/order[\s_]*(id|#|no|num|ref)/i, /cust(omer)?[\s_]*ref(erence)?/i, /client[\s_]*ref(erence)?[\s_]*id/i, /reference[\s_]*(id|#)/i, /shopify[\s_]*order/i, /^order$/i, /^reference$/i],
+    tracking: [/tracking[\s_]*(#|num|no|id)?/i, /shipment[\s_]*id/i, /waybill/i],
+    feeType: [/fee[\s_]*(type|name|code)/i, /charge[\s_]*description/i, /charge[\s_]*(type|code|name|category)/i, /activity[\s_]*(type|code|name)/i, /transaction[\s_]*type/i, /service[\s_]*(type|name)/i, /sub-?category/i, /description/i, /line[\s_]*item/i, /category/i, /^transaction$/i],
+    amount: [/invoice[\s_]*amount/i, /total[\s_]*(amount|charge|cost|fee|price)/i, /ext(ended)?[\s_]*(amount|price)/i, /bill(ed)?[\s_]*amount/i, /^amount$/i, /^charge$/i, /^cost$/i, /^total$/i],
     quantity: [/qty/i, /quantity/i, /units/i, /items/i, /picks/i, /count/i],
-    warehouse: [/fulfillment\s*center/i, /warehouse/i, /facility/i, /location/i, /fc/i],
-    carrier: [/carrier/i, /shipping\s*method/i, /service\s*level/i, /ship\s*via/i, /courier/i],
-    notes: [/detail/i, /memo/i, /notes?/i, /comment/i, /sku/i, /description/i],
+    warehouse: [/fulfillment[\s_]*center/i, /warehouse/i, /facility/i, /location/i, /fc/i],
+    carrier: [/carrier/i, /shipping[\s_]*method/i, /service[\s_]*level/i, /ship[\s_]*via/i, /courier/i],
+    notes: [/detail/i, /memo/i, /notes?/i, /comment/i, /msku|dsku|sku/i, /description/i],
   };
 
   function detectColumns(headers) {
@@ -139,10 +139,20 @@
     }
     let preset = 'Generic 3PL CSV';
     const joined = headers.join('|').toLowerCase();
-    if (joined.includes('fulfillment center') && joined.includes('transaction type')) {
+    if (joined.includes('fee type') && joined.includes('transaction type') && (joined.includes('store order id') || joined.includes('charge for date') || joined.includes('billed weight'))) {
+      preset = 'ShipBob Transactions Export (10-Col)';
+    } else if (joined.includes('fulfillment center') && joined.includes('transaction type')) {
       preset = 'ShipBob Billing Export';
     } else if (joined.includes('subcategory') && joined.includes('total price') && joined.includes('warehouse')) {
       preset = 'ShipMonk Official Billing Export';
+    } else if (joined.includes('dsku') && (joined.includes('charge category') || joined.includes('charge description') || joined.includes('charge for date'))) {
+      preset = 'Flexport Fulfillment Export';
+    } else if (joined.includes('bill_id') && (joined.includes('total_cost') || joined.includes('bill_amount'))) {
+      preset = 'ShipHero Billing Export';
+    } else if ((joined.includes('chargecode') || joined.includes('activitycode')) && joined.includes('extamount')) {
+      preset = 'Extensiv (3PL Central) Export';
+    } else if (joined.includes('clientreferenceid') && joined.includes('feetype') && joined.includes('totalcharge')) {
+      preset = 'Red Stag Fulfillment Export';
     } else if (joined.includes('charge type') && joined.includes('warehouse')) {
       preset = 'ShipMonk / Regional 3PL Export';
     }
@@ -162,6 +172,7 @@
       'ahs peak season',
       'lps peak season',
       'spike protection fee',
+      'temporary holiday price change',
     ],
     fuel_surcharge: [
       'fuel surcharge',
@@ -187,14 +198,33 @@
       'technology fee',
       'tech fee',
       'account management fee',
+      'account maintenance fee',
       'admin fee',
       'administrative fee',
       'administration fee',
       'operational surcharge',
       'platform fee',
       'software licensing fee',
+      'seat license fee',
       'monthly minimum fee',
       'minimum shortfall fee',
+      'integration fee',
+      'edi fee',
+      'edi connection maintenance',
+      'wholesale portal management fee',
+      'monthly portal management fee',
+    ],
+    storage_penalty_fee: [
+      'aged inventory surcharge',
+      'long-term storage surcharge',
+      'stagnant inventory fee',
+      'inactive storage surcharge',
+      'space overage fee',
+      'overage penalty fee',
+      'minimum storage charge',
+      'minimum storage charge per dsku',
+      'bin minimum',
+      'inventory placement fee',
     ],
     compliance_exception_fee: [
       'label reorientation fee',
@@ -206,11 +236,29 @@
       'compliance fee',
       'handling adjustment',
       'period shipping adjustments',
+      'shipping adjustments',
+      'shipping correction surcharge',
+      'shipping charge correction',
+      'label reconciliation',
+      'carrier reconciliation',
       'reconciliation fee',
       'detention charge',
       'offboarding fee',
       'exit fee',
       'inventory release fee',
+      'custom packaging surcharge',
+      'custom packaging fee',
+      'receiving discrepancy fee',
+      'container unloading fee',
+      'deconsolidation fee',
+      'palletization fee',
+      'put-away fee',
+      'return inspection fee',
+      'restocking fee',
+      '3rd party shipping fee',
+      'third-party shipping surcharge',
+      'third-party label surcharge',
+      'routing guide penalty',
     ],
     carrier_misc_surcharge: [
       'protected delivery',
@@ -225,10 +273,14 @@
       'additional handling surcharge',
       'additional handling',
       'large package surcharge',
+      'over maximum limits',
+      'over max limits surcharge',
+      'oversize surcharge',
       'address correction fee',
       'dimensions non-standard',
       'network adjustment',
       'handling surcharge',
+      'estimated_other_surcharges',
     ],
   };
 
@@ -239,6 +291,7 @@
       patterns: [
         /base\s*pick/i, /pick\s*(&|and)?\s*pack/i, /order\s*fulfillment/i,
         /first\s*(item|unit|pick)/i, /standard\s*fulfillment/i, /fulfillment\s*fee/i,
+        /per\s*pick\s*fee/i,
       ],
     },
     {
@@ -269,7 +322,18 @@
       patterns: [
         /demand\s*surcharge/i, /peak\s*(season\s*)?surcharge/i,
         /(ahs|lps)\s*peak\s*season/i, /spike\s*protection/i,
+        /temporary\s*holiday\s*price/i,
         /network\s*peak\s*fee/i, /origin\s*(surge|demand)\s*fee/i,
+      ],
+    },
+    {
+      canonical: 'Storage Penalty / Minimum Fee',
+      rateKey: null,
+      aliases: FEE_ALIASES.storage_penalty_fee,
+      patterns: [
+        /aged\s*inventory/i, /long-?term\s*storage/i, /stagnant\s*inventory/i,
+        /inactive\s*storage/i, /space\s*overage/i, /overage\s*penalty/i,
+        /minimum\s*storage/i, /bin\s*minimum/i, /inventory\s*placement\s*fee/i,
       ],
     },
     {
@@ -303,9 +367,10 @@
       rateKey: null,
       aliases: FEE_ALIASES.admin_tech_fee,
       patterns: [
-        /account\s*(mgmt|management|min|fee)/i, /tech(nology)?\s*fee/i,
-        /platform\s*fee/i, /portal\s*fee/i, /software\s*licens(ing|e)\s*fee/i,
+        /account\s*(mgmt|management|maintenance|min|fee)/i, /tech(nology)?\s*fee/i,
+        /platform\s*fee/i, /portal\s*(management\s*)?fee/i, /(software|seat)\s*licens(ing|e)\s*fee/i,
         /admin(istrative|istration)?\s*fee/i, /minimum\s*(shortfall\s*)?fee/i,
+        /integration\s*fee/i, /\bedi\s*(fee|connection)/i,
         /operational\s*surcharge/i, /misc/i,
       ],
     },
@@ -315,10 +380,15 @@
       aliases: FEE_ALIASES.compliance_exception_fee,
       patterns: [
         /label\s*reorientation/i, /dock\s*congestion/i, /special\s*projects?/i,
-        /non-?compliance/i, /asn\s*mismatch/i, /compliance\s*fee/i,
-        /handling\s*adj(ustment)?/i, /period\s*shipping\s*adj(ustments?)?/i,
+        /non-?compliance/i, /asn\s*mismatch/i, /compliance\s*fee/i, /routing\s*guide\s*penalty/i,
+        /handling\s*adj(ustment)?/i, /(period\s*)?shipping\s*adj(ustments?)?/i,
+        /shipping\s*(charge\s*)?correction/i, /(label|carrier)\s*reconciliation/i,
         /reconciliation\s*fee/i, /detention\s*(charge|fee)/i,
         /offboarding\s*fee/i, /exit\s*fee/i, /inventory\s*release\s*fee/i,
+        /custom\s*packaging/i, /receiving\s*discrepancy/i, /container\s*unloading/i,
+        /deconsolidation\s*fee/i, /palletization\s*fee/i, /put-?away\s*fee/i,
+        /return\s*inspection\s*fee/i, /restocking\s*fee/i,
+        /(3rd|third)[- ]party\s*(shipping|label)/i,
       ],
     },
     {
@@ -327,10 +397,11 @@
       aliases: FEE_ALIASES.carrier_misc_surcharge,
       patterns: [
         /dim\s*weight/i, /dimensions?\s*non-?standard/i, /additional\s*handling/i,
-        /large\s*package/i, /address\s*correction/i, /residential/i, /oversize/i,
-        /(extended\s*)?delivery\s*area\s*surcharge/i, /remote\s*area\s*surcharge/i,
-        /protected\s*delivery/i, /paper\s*(document|air\s*waybill)\s*fee/i,
-        /air\s*waybill\s*fee/i, /network\s*adj(ustment)?/i, /handling\s*surcharge/i,
+        /large\s*package/i, /over\s*max(imum)?\s*limits/i, /address\s*correction/i,
+        /residential/i, /oversize/i, /(extended\s*)?delivery\s*area\s*surcharge/i,
+        /remote\s*area\s*surcharge/i, /protected\s*delivery/i,
+        /paper\s*(document|air\s*waybill)\s*fee/i, /air\s*waybill\s*fee/i,
+        /network\s*adj(ustment)?/i, /handling\s*surcharge/i, /estimated_other_surcharges/i,
         /adjustment/i,
       ],
     },
@@ -340,10 +411,14 @@
     const s = String(rawFee || '').trim();
     if (!s) return { canonical: 'Uncategorized Fee', rateKey: null };
     const lower = s.toLowerCase().replace(/\s+/g, ' ');
+    // Pass 1: Specific alias dictionary takes precedence over generic regex buckets
     for (const fam of FEE_FAMILIES) {
       if (fam.aliases && fam.aliases.some((alias) => lower.includes(alias))) {
         return { canonical: fam.canonical, rateKey: fam.rateKey };
       }
+    }
+    // Pass 2: Broad regex family fallback
+    for (const fam of FEE_FAMILIES) {
       if (fam.patterns && fam.patterns.some((rx) => rx.test(s))) {
         return { canonical: fam.canonical, rateKey: fam.rateKey };
       }
@@ -389,7 +464,11 @@
       const orderId = colMap.orderId ? String(r[colMap.orderId] || '').trim() : '';
       const tracking = colMap.tracking ? String(r[colMap.tracking] || '').trim() : '';
       const rawFee = colMap.feeType ? String(r[colMap.feeType] || '').trim() : 'Unknown';
-      const amount = colMap.amount ? parseMoney(r[colMap.amount]) : 0;
+      let amount = colMap.amount ? parseMoney(r[colMap.amount]) : 0;
+      const txTypeKey = Object.keys(r).find((k) => /^transaction[\s_]*type$/i.test(k));
+      if (txTypeKey && colMap.feeType !== txTypeKey && /^(credit|refund)$/i.test(String(r[txTypeKey] || '').trim())) {
+        amount = -Math.abs(amount);
+      }
       const qty = colMap.quantity ? parseQty(r[colMap.quantity]) : 1;
       const warehouse = colMap.warehouse ? String(r[colMap.warehouse] || '').trim() : 'Primary FC';
       const carrier = colMap.carrier ? String(r[colMap.carrier] || '').trim() : '';
@@ -496,6 +575,18 @@
           'high',
           0,
           `Surprise recurring/admin fee "${item.rawFee}" not authorized in your active rate card.`
+        );
+        continue;
+      }
+
+      if (item.canonicalFee === 'Storage Penalty / Minimum Fee' && !rc.allowAdminFees) {
+        recordFinding(
+          item,
+          'UNCONTRACTED',
+          'Uncontracted / Hidden Fee',
+          'high',
+          0,
+          `Storage penalty or minimum fee "${item.rawFee}" — verify SKU aging, bin minimums, or placement rules against your signed MSA.`
         );
         continue;
       }
