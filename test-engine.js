@@ -182,4 +182,42 @@ assert.strictEqual(rsDet.mapping.amount, 'TotalCharge', 'Red Stag TotalCharge');
 assert.strictEqual(rsDet.mapping.orderId, 'OrderNumber', 'Red Stag OrderNumber');
 assert.strictEqual(rsDet.mapping.quantity, 'QuantityBilled', 'Red Stag QuantityBilled');
 
-console.log(`PASS: ${aliasCount} FEE_ALIASES verified, ShipBob ($871.07) & Regional ($369.49) zero-regression, 6-3PL presets & VTR compliance (4/6 risks caught) OK.`);
+// 8. Verify Mintsoft, Packiyo, Logiwa, Infoplus WMS headers & single-month WMS data-sync / Project Management interception
+const msDet = eng.detectColumns(['Client','Order Number','Consignment Number','Despatch Date','Courier Name','Charge Description','Quantity','Cost Price','Sales Price','Invoice Reference']);
+assert.strictEqual(msDet.preset, 'Access Mintsoft Export', 'Mintsoft preset');
+assert.strictEqual(msDet.mapping.date, 'Despatch Date', 'Mintsoft Despatch Date');
+assert.strictEqual(msDet.mapping.tracking, 'Consignment Number', 'Mintsoft Consignment Number');
+assert.strictEqual(msDet.mapping.amount, 'Sales Price', 'Mintsoft picks Sales Price over Cost Price');
+assert.strictEqual(msDet.mapping.invoiceId, 'Invoice Reference', 'Mintsoft Invoice Reference');
+assert.strictEqual(msDet.mapping.carrier, 'Courier Name', 'Mintsoft Courier Name');
+
+const pkDet = eng.detectColumns(['Client Name','Invoice Number','Invoice Date','Activity Type','Reference ID','SKU','Quantity','Rate','Line Total','Currency']);
+assert.strictEqual(pkDet.preset, 'Packiyo WMS Export', 'Packiyo preset');
+assert.strictEqual(pkDet.mapping.feeType, 'Activity Type', 'Packiyo Activity Type');
+assert.strictEqual(pkDet.mapping.amount, 'Line Total', 'Packiyo Line Total');
+assert.strictEqual(pkDet.mapping.orderId, 'Reference ID', 'Packiyo Reference ID');
+
+const lgDet = eng.detectColumns(['ClientCode','InvoiceNumber','BillingPeriodStartDate','BillingPeriodEndDate','TransactionType','ServiceCategory','ReferenceDocument','ItemSKU','Quantity','UOM','UnitRate','TotalAmount']);
+assert.strictEqual(lgDet.preset, 'Logiwa 3PL Export', 'Logiwa preset');
+assert.strictEqual(lgDet.mapping.orderId, 'ReferenceDocument', 'Logiwa ReferenceDocument');
+assert.strictEqual(lgDet.mapping.amount, 'TotalAmount', 'Logiwa TotalAmount');
+
+const ipDet = eng.detectColumns(['InvoiceWorksheetNo','BillingRuleName','BillingCode','ActivitySource','OrderNo','TrackingNumber','Quantity','ExtendedCharge']);
+assert.strictEqual(ipDet.preset, 'Infoplus WMS Export', 'Infoplus preset');
+assert.strictEqual(ipDet.mapping.invoiceId, 'InvoiceWorksheetNo', 'Infoplus InvoiceWorksheetNo');
+assert.strictEqual(ipDet.mapping.feeType, 'BillingRuleName', 'Infoplus BillingRuleName');
+assert.strictEqual(ipDet.mapping.amount, 'ExtendedCharge', 'Infoplus ExtendedCharge');
+
+const wmsPenaltyCSV = [
+  'Invoice Number,Despatch Date,Order Number,Consignment Number,Courier Name,Charge Description,Quantity,Sales Price',
+  'INV-UK-1,2026-12-22,ORD-901,1Z999AA10123456784,UPS,Missing PLD Fee,1,5.10',
+  'INV-UK-1,2026-12-22,ORD-902,784910293847,FedEx,Payer Rebilling Fee,1,27.00',
+  'INV-UK-1,2026-12-22,,,,Project Management,10,590.00',
+  'INV-UK-1,2026-12-22,,,,Peak Storage Surcharge,1,450.00',
+].join('\n');
+const wpParsed = eng.parseCSV(wmsPenaltyCSV);
+const wpAudit = eng.runAudit(wpParsed.rows, eng.detectColumns(wpParsed.headers).mapping, eng.DEFAULT_RATE_CARD);
+assert.strictEqual(wpAudit.flags.length, 4, 'All 4 WMS/storage/labor penalties flagged on single-month bill');
+assert.strictEqual(wpAudit.summary.recoverableTotal, 1072.1, 'Exact penny total $1072.10');
+
+console.log(`PASS: ${aliasCount} FEE_ALIASES verified, ShipBob ($871.07) & Regional ($369.49) zero-regression, 10-3PL/WMS presets & VTR compliance OK.`);

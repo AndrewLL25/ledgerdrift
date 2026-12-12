@@ -108,14 +108,14 @@
     return 'Unknown';
   }
 
-  // ---- 3. Fuzzy Header Auto-Detector (ShipBob, ShipMonk, Flexport, ShipHero, Extensiv, Red Stag, Generic 3PL) ----
+  // ---- 3. Fuzzy Header Auto-Detector (ShipBob, ShipMonk, Flexport, ShipHero, Extensiv, Red Stag, Mintsoft, Packiyo, Logiwa, Infoplus) ----
   const COLUMN_PATTERNS = {
-    invoiceId: [/invoice[\s_]*(id|#|no|num)/i, /^inv$/i, /bill[\s_]*(id|#|no|num)/i],
-    date: [/transaction[\s_]*date/i, /invoice[\s_]*date/i, /ship[\s_]*date/i, /billing[\s_]*date/i, /billed[\s_]*date/i, /charg(ed|e[\s_]*for)[\s_]*date/i, /order[\s_]*date/i, /^date$/i, /created/i, /bill(ing)?[\s_]*period[\s_]*(end|start)/i],
-    orderId: [/order[\s_]*(id|#|no|num|ref)/i, /cust(omer)?[\s_]*ref(erence)?/i, /client[\s_]*ref(erence)?[\s_]*id/i, /reference[\s_]*(id|#)/i, /shopify[\s_]*order/i, /^order$/i, /^reference$/i],
-    tracking: [/tracking[\s_]*(#|num|no|id)?/i, /shipment[\s_]*id/i, /waybill/i],
-    feeType: [/fee[\s_]*(type|name|code)/i, /charge[\s_]*description/i, /charge[\s_]*(type|code|name|category)/i, /activity[\s_]*(type|code|name)/i, /transaction[\s_]*type/i, /service[\s_]*(type|name)/i, /sub-?category/i, /description/i, /line[\s_]*item/i, /category/i, /^transaction$/i],
-    amount: [/invoice[\s_]*amount/i, /total[\s_]*(amount|charge|cost|fee|price)/i, /ext(ended)?[\s_]*(amount|price)/i, /bill(ed)?[\s_]*amount/i, /^amount$/i, /^charge$/i, /^cost$/i, /^total$/i],
+    invoiceId: [/invoice[\s_]*(id|#|no|num|ref|worksheet[\s_]*no)/i, /^inv$/i, /bill[\s_]*(id|#|no|num)/i],
+    date: [/transaction[\s_]*date/i, /invoice[\s_]*date/i, /ship[\s_]*date/i, /d[ei]spatch[\s_]*date/i, /billing[\s_]*date/i, /billed[\s_]*date/i, /charg(ed|e[\s_]*for)[\s_]*date/i, /order[\s_]*date/i, /^date$/i, /created/i, /bill(ing)?[\s_]*period[\s_]*(end|start)/i],
+    orderId: [/order[\s_]*(id|#|no|num|ref)/i, /cust(omer)?[\s_]*ref(erence)?/i, /client[\s_]*ref(erence)?[\s_]*id/i, /reference[\s_]*(id|#|document)/i, /shopify[\s_]*order/i, /^order$/i, /^reference$/i],
+    tracking: [/tracking[\s_]*(#|num|no|id)?/i, /consignment[\s_]*(#|num|no|id)?/i, /shipment[\s_]*id/i, /waybill/i],
+    feeType: [/fee[\s_]*(type|name|code|description)/i, /billing[\s_]*(item|rule[\s_]*name|code)/i, /charge[\s_]*description/i, /charge[\s_]*(type|code|name|category)/i, /activity[\s_]*(type|code|name)/i, /transaction[\s_]*type/i, /service[\s_]*(type|name|code|category)/i, /sub-?category/i, /description/i, /line[\s_]*item/i, /category/i, /^transaction$/i],
+    amount: [/invoice[\s_]*amount/i, /total[\s_]*(amount|charge|cost|fee|price)/i, /ext(ended)?[\s_]*(amount|price|charge)/i, /line[\s_]*total/i, /sales[\s_]*price/i, /net[\s_]*amount/i, /bill(ed)?[\s_]*amount/i, /^amount$/i, /^charge$/i, /^cost$/i, /^total$/i],
     quantity: [/qty/i, /quantity/i, /units/i, /items/i, /picks/i, /count/i],
     warehouse: [/fulfillment[\s_]*center/i, /warehouse/i, /facility/i, /location/i, /fc/i],
     carrier: [/carrier/i, /shipping[\s_]*method/i, /service[\s_]*level/i, /ship[\s_]*via/i, /courier/i],
@@ -153,6 +153,14 @@
       preset = 'Extensiv (3PL Central) Export';
     } else if (joined.includes('clientreferenceid') && joined.includes('feetype') && joined.includes('totalcharge')) {
       preset = 'Red Stag Fulfillment Export';
+    } else if (joined.includes('despatch date') && (joined.includes('consignment') || joined.includes('sales price') || joined.includes('courier'))) {
+      preset = 'Access Mintsoft Export';
+    } else if (joined.includes('activity type') && (joined.includes('line total') || joined.includes('client name'))) {
+      preset = 'Packiyo WMS Export';
+    } else if (joined.includes('referencedocument') && (joined.includes('servicecategory') || joined.includes('itemsku'))) {
+      preset = 'Logiwa 3PL Export';
+    } else if (joined.includes('invoiceworksheetno') && joined.includes('extendedcharge')) {
+      preset = 'Infoplus WMS Export';
     } else if (joined.includes('charge type') && joined.includes('warehouse')) {
       preset = 'ShipMonk / Regional 3PL Export';
     }
@@ -177,6 +185,7 @@
     fuel_surcharge: [
       'fuel surcharge',
       'fuel adj',
+      'fuel pass-through',
       'energy recovery',
       'energy recovery fee',
       'transportation adjustment',
@@ -213,6 +222,11 @@
       'edi connection maintenance',
       'wholesale portal management fee',
       'monthly portal management fee',
+      'sku maintenance fee',
+      'sku setup fee',
+      'catalog management fee',
+      'active-item surcharge',
+      'inactive account fee',
     ],
     storage_penalty_fee: [
       'aged inventory surcharge',
@@ -225,12 +239,18 @@
       'minimum storage charge per dsku',
       'bin minimum',
       'inventory placement fee',
+      'peak storage surcharge',
+      'seasonal storage surcharge',
+      'climate-controlled storage surcharge',
+      'thermal protection fee',
     ],
     compliance_exception_fee: [
       'label reorientation fee',
       'dock congestion surcharge',
       'special projects fee',
       'special project fee',
+      'project management fee',
+      'project management',
       'non-compliance penalty',
       'asn mismatch fee',
       'compliance fee',
@@ -259,6 +279,41 @@
       'third-party shipping surcharge',
       'third-party label surcharge',
       'routing guide penalty',
+      'unscheduled inbound fee',
+      'after-hours surcharge',
+      'weekend receiving fee',
+      'cycle count fee',
+      'inventory verification audit',
+      'lot tracking fee',
+      'fefo enforcement fee',
+      'dunnage fee',
+      'void fill material allocation',
+      'stretch wrapping fee',
+      'unitization surcharge',
+      'order cancellation fee',
+      'abort pick fee',
+      'rush order fee',
+      'priority order surcharge',
+      'manual order entry fee',
+      'non-integrated order fee',
+      'ucc-128 label fee',
+      'gs1 label fee',
+      'barcode labeling fee',
+      'relabeling fee',
+      'hazmat handling fee',
+      'dangerous goods surcharge',
+      'battery handling fee',
+      'kitting fee',
+      'polybagging fee',
+      'cartonization fee',
+      'floor loaded container fee',
+      'floor loaded fee',
+      'pallet in/out fee',
+      'pallet handling fee',
+      'marketing insert fee',
+      'insert pick fee',
+      'retail chargeback fee',
+      'vendor chargeback',
     ],
     carrier_misc_surcharge: [
       'protected delivery',
@@ -281,6 +336,16 @@
       'network adjustment',
       'handling surcharge',
       'estimated_other_surcharges',
+      'elevated risk surcharge',
+      'dimensional factor adjustment',
+      'cube weight surcharge',
+      'missing pld fee',
+      'missing package level detail',
+      'missing dimensions fee',
+      'payer rebilling fee',
+      'nonstandard length surcharge',
+      'nonstandard volume surcharge',
+      'non-machinable surcharge',
     ],
   };
 
@@ -599,6 +664,21 @@
           'high',
           0,
           `Compliance/exception charge "${item.rawFee}" billed without pre-approval — request photo/ASN backup proof or dispute.`
+        );
+        continue;
+      }
+
+      if (
+        item.canonicalFee === 'Carrier Surcharge / Adjustment' &&
+        /missing\s*(pld|package\s*level\s*detail|dimensions)|payer\s*rebilling/i.test(item.rawFee)
+      ) {
+        recordFinding(
+          item,
+          'UNCONTRACTED',
+          'Uncontracted / Hidden Fee',
+          'high',
+          0,
+          `Warehouse WMS data-sync penalty "${item.rawFee}" — typically caused by missing electronic carrier/billing data from the 3PL (high-win-rate dispute).`
         );
         continue;
       }
