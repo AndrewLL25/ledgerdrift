@@ -3,7 +3,7 @@
 ## 共享资源 ID
 - **Google Drive 文件夹**：`AI SaaS 商业需求雷达 (Reddit)`（ID：`1Lgzj4AhI6u6xywenFhsUSQxzmY-ewUfV`）
 - **共享监控雷达日志**：`LedgerDrift_每日监控雷达日志.md`（固定 File ID：`1WXVsfK6ByPIOoi_z6ejjXBXkWem1fGe8`）
-- **线上生产站点**：https://ledgerdrift.llandrew0925.workers.dev/
+- **线上生产站点**：https://useledgerdrift.com/
 - **GitHub 自动部署仓库**：https://github.com/AndrewLL25/ledgerdrift（推送 `main` 分支后约 30 秒 Cloudflare Workers 自动上线）
 
 ## 日常 3 步迭代闭环

@@ -6,11 +6,11 @@
   <meta name="google-site-verification" content="bLG-0vfgAY89VzVzCKM66GiusD_r-tg7EqQ6VqRUSQY" />
   <title>Free 3PL Invoice Audit &amp; Rate-Drift Checker — ShipBob, ShipMonk &amp; VTR Compliance | LedgerDrift</title>
   <meta name="description" content="Free, 100% browser-local 3PL invoice audit for ShipBob, ShipMonk &amp; regional 3PL CSVs. Catch 2026–2027 UPS/FedEx/USPS surcharge drift, renamed fees, duplicate charges, and unapproved Amazon FBM carrier switches with zero upload — no $29/file fees or server-purge promises." />
-  <link rel="canonical" href="https://ledgerdrift.llandrew0925.workers.dev/" />
+  <link rel="canonical" href="https://useledgerdrift.com/" />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://ledgerdrift.llandrew0925.workers.dev/" />
+  <meta property="og:url" content="https://useledgerdrift.com/" />
   <meta property="og:title" content="LedgerDrift — Free 3PL Invoice Audit, Rate-Drift &amp; VTR Checker" />
-  <meta property="og:description" content="100% browser-local 3PL invoice auditor for ShipBob, ShipMonk, Flexport, ShipHero, Extensiv, Red Stag &amp; 10+ WMS CSVs. Detect silent rate creep, 164 renamed surcharges, duplicate charges, and Amazon FBM carrier VTR risks with zero upload." />
+  <meta property="og:description" content="100% browser-local 3PL invoice auditor for ShipBob, ShipMonk, Flexport, ShipHero, Extensiv, Red Stag &amp; 10+ WMS CSVs. Detect silent rate creep, 169 renamed surcharges, duplicate charges, and Amazon FBM carrier VTR risks with zero upload." />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="LedgerDrift — Free 3PL Invoice Audit &amp; Rate-Drift Checker" />
   <meta name="twitter:description" content="Audit 1–6 months of 3PL billing CSVs locally in your browser in 10 seconds. Zero upload, zero $29/file paywall, zero NDA exposure." />
@@ -22,13 +22,13 @@
     "name": "LedgerDrift — Free 3PL Invoice & Rate-Drift Auditor",
     "applicationCategory": "BusinessApplication",
     "operatingSystem": "Web Browser",
-    "url": "https://ledgerdrift.llandrew0925.workers.dev/",
+    "url": "https://useledgerdrift.com/",
     "offers": {
       "@type": "Offer",
       "price": "0",
       "priceCurrency": "USD"
     },
-    "description": "100% client-side browser tool to audit 3PL billing CSVs from ShipBob, ShipMonk, Flexport, ShipHero, Extensiv, Red Stag, Mintsoft, Packiyo, Logiwa, Infoplus, and regional fulfillment centers for silent rate drift, 164 renamed 2026–2027 surcharges, duplicate charges, Shopify order mismatches, and Amazon FBM carrier VTR risks with zero upload."
+    "description": "100% client-side browser tool to audit 3PL billing CSVs from ShipBob, ShipMonk, Flexport, ShipHero, Extensiv, Red Stag, Mintsoft, Packiyo, Logiwa, Infoplus, and regional fulfillment centers for silent rate drift, 169 renamed 2026–2027 surcharges, duplicate charges, Shopify order mismatches, and Amazon FBM carrier VTR risks with zero upload."
   }
   </script>
 </head>
@@ -59,7 +59,7 @@
           </p>
           <ul class="trust-list">
             <li><span class="check-dot">✓</span><span><strong>Zero Upload, Zero NDA Risk:</strong> 100% client-side JavaScript — no server upload, no "24-hour deletion" promises to trust, and no $29/invoice paywall.</span></li>
-            <li><span class="check-dot">✓</span><span><strong>Ready for Dec–Jan Surcharge Drift:</strong> Tracks 164 renamed fee aliases (UPS 50 lb AHS / Missing PLD, FedEx Remote/Waybill, USPS 11% Fuel, DSKU minimums) plus 10 native 3PL/WMS CSV presets.</span></li>
+            <li><span class="check-dot">✓</span><span><strong>Ready for Dec–Jan Surcharge Drift:</strong> Tracks 169 renamed fee aliases (UPS 50 lb AHS / Missing PLD, FedEx Remote/Waybill, USPS 11% Fuel, DSKU minimums) plus 10 native 3PL/WMS CSV presets.</span></li>
             <li><span class="check-dot">✓</span><span><strong>Split-Shipment Safe &amp; VTR-Protected:</strong> Composite-key deduplication + Amazon FBM carrier VTR check, with 1-click dispute email &amp; CSV evidence.</span></li>
           </ul>
         </div>
@@ -77,6 +77,9 @@
             <label for="shopify-input" class="btn btn-secondary btn-sm" style="cursor:pointer;">Add Shopify CSV</label>
             <input type="file" id="shopify-input" accept=".csv,text/csv" class="hidden" />
           </div>
+          <p style="margin:-6px 0 10px;font-size:11.5px;color:var(--ink-soft);">
+            Tip: For ShipMonk &amp; UTC-billed 3PLs, export your Shopify Orders CSV with a ±1 day buffer at month-start/end to avoid timezone cutoff mismatches.
+          </p>
 
           <div class="sample-bar">
             <span class="sample-label">No CSV handy? Test with realistic data:</span>
@@ -377,6 +380,5 @@
 
   <script src="engine.js"></script>
   <script src="app.js"></script>
-  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c7afafd678ef4394807bdc258eaf353b"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

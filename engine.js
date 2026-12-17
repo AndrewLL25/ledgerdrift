@@ -346,6 +346,11 @@
       'nonstandard length surcharge',
       'nonstandard volume surcharge',
       'non-machinable surcharge',
+      'non-compliant label fee',
+      'reschedule delivery charge',
+      'package shield',
+      'declared value charge',
+      'signature required',
     ],
   };
 
