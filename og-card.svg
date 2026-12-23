@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#14231b"/>
+  <rect x="64" y="64" width="72" height="72" rx="16" fill="#155e4b"/>
+  <text x="100" y="112" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="32" font-weight="700" fill="#ffffff">LD</text>
+  <text x="156" y="114" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="32" font-weight="700" fill="#ffffff">UseLedgerDrift — 3PL Invoice Audit</text>
+  <text x="64" y="246" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="56" font-weight="700" fill="#ffffff">Catch Hidden 3PL Overcharges</text>
+  <text x="64" y="316" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="56" font-weight="700" fill="#6ee7b7">with 0 Bytes Uploaded.</text>
+  <text x="64" y="395" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="28" fill="#cbd5d1">10 Native 3PL/WMS Presets · 169 Renamed Surcharges · Amazon FBM VTR Guard</text>
+  <rect x="64" y="456" width="330" height="58" rx="10" fill="#155e4b"/>
+  <text x="229" y="494" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" font-weight="700" fill="#ffffff">100% Browser-Local</text>
+  <rect x="414" y="456" width="330" height="58" rx="10" fill="#1d3126" stroke="#2c4b3c" stroke-width="2"/>
+  <text x="579" y="494" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" font-weight="700" fill="#a7f3d0">Zero Ad Trackers</text>
+  <rect x="764" y="456" width="372" height="58" rx="10" fill="#1d3126" stroke="#2c4b3c" stroke-width="2"/>
+  <text x="950" y="494" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" font-weight="700" fill="#fde68a">useledgerdrift.com</text>
+</svg>

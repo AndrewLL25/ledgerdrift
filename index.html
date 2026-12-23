@@ -4,87 +4,130 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google-site-verification" content="bLG-0vfgAY89VzVzCKM66GiusD_r-tg7EqQ6VqRUSQY" />
-  <title>Free 3PL Invoice Audit &amp; Rate-Drift Checker — ShipBob, ShipMonk &amp; VTR Compliance | LedgerDrift</title>
-  <meta name="description" content="Free, 100% browser-local 3PL invoice audit for ShipBob, ShipMonk &amp; regional 3PL CSVs. Catch 2026–2027 UPS/FedEx/USPS surcharge drift, renamed fees, duplicate charges, and unapproved Amazon FBM carrier switches with zero upload — no $29/file fees or server-purge promises." />
+  <title>UseLedgerDrift — 3PL Invoice Audit, 2027 Surcharge Drift &amp; Amazon FBM VTR Checker</title>
+  <meta name="description" content="100% browser-local 3PL invoice audit for ShipBob, ShipMonk, Flexport, Extensiv, Mintsoft &amp; 10 native WMS CSV/XLSX exports. Zero server upload, zero ad trackers, 169 renamed 2027 surcharge aliases, and Amazon FBM VTR carrier compliance." />
   <link rel="canonical" href="https://useledgerdrift.com/" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://useledgerdrift.com/" />
-  <meta property="og:title" content="LedgerDrift — Free 3PL Invoice Audit, Rate-Drift &amp; VTR Checker" />
-  <meta property="og:description" content="100% browser-local 3PL invoice auditor for ShipBob, ShipMonk, Flexport, ShipHero, Extensiv, Red Stag &amp; 10+ WMS CSVs. Detect silent rate creep, 169 renamed surcharges, duplicate charges, and Amazon FBM carrier VTR risks with zero upload." />
-  <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="LedgerDrift — Free 3PL Invoice Audit &amp; Rate-Drift Checker" />
-  <meta name="twitter:description" content="Audit 1–6 months of 3PL billing CSVs locally in your browser in 10 seconds. Zero upload, zero $29/file paywall, zero NDA exposure." />
-  <link rel="stylesheet" href="styles.css" />
+  <meta property="og:site_name" content="UseLedgerDrift — 3PL Invoice Audit" />
+  <meta property="og:title" content="UseLedgerDrift — 3PL Invoice Audit &amp; 2027 Rate-Drift Checker (Zero Upload)" />
+  <meta property="og:description" content="Audit 1–6 months of 3PL CSV or Excel (.xlsx) invoices locally in your browser. Zero upload, zero ad trackers, 169 renamed surcharges, dual-bucket claims, and Amazon FBM VTR guard." />
+  <meta property="og:image" content="https://useledgerdrift.com/og-card.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="UseLedgerDrift — 3PL Invoice Audit &amp; VTR Compliance Checker" />
+  <meta name="twitter:description" content="Catch silent 2027 UPS/FedEx/USPS 3PL surcharge drift, duplicates, and unapproved Amazon FBM carrier switches in 10 seconds with 0 bytes uploaded." />
+  <meta name="twitter:image" content="https://useledgerdrift.com/og-card.svg" />
+  <link rel="stylesheet" href="/styles.css" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "LedgerDrift — Free 3PL Invoice & Rate-Drift Auditor",
-    "applicationCategory": "BusinessApplication",
-    "operatingSystem": "Web Browser",
-    "url": "https://useledgerdrift.com/",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "description": "100% client-side browser tool to audit 3PL billing CSVs from ShipBob, ShipMonk, Flexport, ShipHero, Extensiv, Red Stag, Mintsoft, Packiyo, Logiwa, Infoplus, and regional fulfillment centers for silent rate drift, 169 renamed 2026–2027 surcharges, duplicate charges, Shopify order mismatches, and Amazon FBM carrier VTR risks with zero upload."
+    "@graph": [
+      {
+        "@type": "Organization",
+        "name": "UseLedgerDrift",
+        "alternateName": "UseLedgerDrift — 3PL Invoice Audit",
+        "url": "https://useledgerdrift.com/",
+        "logo": "https://useledgerdrift.com/favicon.svg",
+        "email": "ethan@useledgerdrift.com",
+        "founder": {
+          "@type": "Person",
+          "name": "Ethan"
+        },
+        "description": "Independent browser-local 3PL invoice auditing and Amazon FBM carrier VTR compliance software for e-commerce brands and accounting firms."
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "UseLedgerDrift — 3PL Invoice Audit",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Web Browser",
+        "url": "https://useledgerdrift.com/",
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "Free Instant Diagnostic",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          {
+            "@type": "Offer",
+            "name": "Local Pro Pass (30-Day Unlimited)",
+            "price": "39",
+            "priceCurrency": "USD"
+          },
+          {
+            "@type": "Offer",
+            "name": "Agency / Bookkeeper Local Pack",
+            "price": "99",
+            "priceCurrency": "USD"
+          }
+        ],
+        "description": "100% client-side browser tool to audit 3PL CSV and Excel (.xlsx) billing exports from ShipBob, ShipMonk, Flexport, ShipHero, Extensiv, Red Stag, Mintsoft, Packiyo, Logiwa, and Infoplus with zero upload and zero third-party ad trackers."
+      }
+    ]
   }
   </script>
 </head>
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
-      <a href="#" class="brand" id="brand-logo">
+      <a href="/" class="brand" id="brand-logo">
         <span class="brand-mark">LD</span>
-        <span>LedgerDrift</span>
+        <span>UseLedgerDrift</span>
       </a>
-      <span class="privacy-note" title="All CSV parsing and audit rules run locally in JavaScript. No invoice data is transmitted.">
-        100% Local in Browser · Zero Upload · Free
-      </span>
+      <nav class="topbar-nav" aria-label="Primary navigation">
+        <a href="#pricing-section">Pricing</a>
+        <a href="/3pl-audit-for-ecommerce-bookkeepers.html">For Bookkeepers</a>
+        <a href="/2027-3pl-gri-surcharge-audit.html">2027 GRI</a>
+        <a href="/security.html">Security</a>
+      </nav>
       <div class="topbar-actions">
         <button type="button" class="btn btn-secondary btn-sm" id="btn-top-demo">Load 3-Mo Sample</button>
-        <a href="#waitlist-panel" class="btn btn-primary btn-sm">Early Access</a>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-open-key-modal">Activate Key</button>
+        <span id="pro-status-pill" class="pro-pill-active hidden">Pro Active ✓</span>
+        <a href="#pricing-section" class="btn btn-primary btn-sm" id="btn-top-pricing">Pricing ($39)</a>
       </div>
     </div>
   </header>
 
   <main class="container">
+    <!-- Hero & Interactive Dropzone -->
     <section class="hero" aria-labelledby="hero-heading">
       <div class="hero-grid">
         <div>
-          <h1 id="hero-heading">Audit Your 3PL Invoices for Hidden Rate Drift in 10 Seconds</h1>
+          <span class="seo-kicker">100% BROWSER-LOCAL · ZERO UPLOAD · ZERO AD TRACKERS</span>
+          <h1 id="hero-heading">Audit Your 3PL Invoices for 2027 Surcharge Drift &amp; Hidden Overcharges in 10 Seconds</h1>
           <p class="hero-sub">
-            Drop 1–6 months of billing CSVs from ShipBob, ShipMonk, or any regional 3PL. Instantly catch silent rate creep, 2026–2027 UPS/FedEx/USPS surcharge pass-throughs, renamed fees (like <em>Fuel Adj → Energy Recovery</em> or <em>Period Shipping Adjustments</em>), and duplicate charges — before your 30-day dispute window closes.
+            Drop 1–6 months of raw <strong>CSV or Excel (.xlsx)</strong> bills from ShipBob, ShipMonk, Flexport, Extensiv, Mintsoft, or any regional 3PL. Instantly separate <strong>Confirmed Billing Claims</strong> from items needing backup, expose renamed surcharges, and catch unapproved Amazon FBM carrier swaps — before your 30-day dispute cutoff closes.
           </p>
           <ul class="trust-list">
-            <li><span class="check-dot">✓</span><span><strong>Zero Upload, Zero NDA Risk:</strong> 100% client-side JavaScript — no server upload, no "24-hour deletion" promises to trust, and no $29/invoice paywall.</span></li>
-            <li><span class="check-dot">✓</span><span><strong>Ready for Dec–Jan Surcharge Drift:</strong> Tracks 169 renamed fee aliases (UPS 50 lb AHS / Missing PLD, FedEx Remote/Waybill, USPS 11% Fuel, DSKU minimums) plus 10 native 3PL/WMS CSV presets.</span></li>
-            <li><span class="check-dot">✓</span><span><strong>Split-Shipment Safe &amp; VTR-Protected:</strong> Composite-key deduplication + Amazon FBM carrier VTR check, with 1-click dispute email &amp; CSV evidence.</span></li>
+            <li><span class="check-dot">✓</span><span><strong>Zero Upload, Zero Ad Scripts (NDA-Safe):</strong> Runs 100% offline in JavaScript — verify <code>0 bytes</code> transmitted in Chrome DevTools (<a href="/security.html" style="color:var(--brand);font-weight:600;">3-step proof</a>).</span></li>
+            <li><span class="check-dot">✓</span><span><strong>169 Renamed 2027 Surcharge Aliases:</strong> Auto-normalizes renamed fees (<em>Fuel Adj → Energy Recovery</em>, UPS Dec 21 50 lb AHS / Missing PLD, FedEx Jan 4, USPS 11% fuel) across 10 native WMS presets.</span></li>
+            <li><span class="check-dot">✓</span><span><strong>Exclusive Amazon/Walmart FBM VTR Guard:</strong> Flags silent downgrades to UniUni, GOFO, SpeedX &amp; PiggyShip before VTR drops below 95%, plus cancelled-order Shopify CSV matching.</span></li>
           </ul>
         </div>
 
         <div class="card upload-card">
-          <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Upload 3PL billing CSV files">
-            <p class="dropzone-title">Drop 3PL billing CSV file(s) here</p>
-            <p class="dropzone-meta">Auto-detects ShipBob, ShipMonk, Flexport, ShipHero, Extensiv, Red Stag, Mintsoft, Packiyo &amp; Logiwa CSVs — drop 1–6 files</p>
-            <span class="btn btn-primary btn-sm">Choose CSV File(s)</span>
-            <input type="file" id="file-input" accept=".csv,text/csv" multiple class="hidden" />
+          <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Upload 3PL billing CSV or Excel files">
+            <p class="dropzone-title">Drop 3PL billing CSV or Excel (.xlsx) file(s) here</p>
+            <p class="dropzone-meta">Auto-detects ShipBob, ShipMonk, Flexport, ShipHero, Extensiv, Red Stag, Mintsoft, Packiyo, Logiwa &amp; Infoplus</p>
+            <span class="btn btn-primary btn-sm">Choose CSV / XLSX File(s)</span>
+            <input type="file" id="file-input" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple class="hidden" />
           </div>
 
           <div class="secondary-upload">
-            <span id="shopify-status">Optional: cross-check against Shopify Orders CSV</span>
-            <label for="shopify-input" class="btn btn-secondary btn-sm" style="cursor:pointer;">Add Shopify CSV</label>
-            <input type="file" id="shopify-input" accept=".csv,text/csv" class="hidden" />
+            <span id="shopify-status">Optional: match Shopify Orders CSV/XLSX (auto-excludes cancelled/refunded)</span>
+            <label for="shopify-input" class="btn btn-secondary btn-sm" style="cursor:pointer;">Add Shopify Export</label>
+            <input type="file" id="shopify-input" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden" />
           </div>
-          <p style="margin:-6px 0 10px;font-size:11.5px;color:var(--ink-soft);">
-            Tip: For ShipMonk &amp; UTC-billed 3PLs, export your Shopify Orders CSV with a ±1 day buffer at month-start/end to avoid timezone cutoff mismatches.
+          <p style="margin:6px 0 10px;font-size:11.5px;color:var(--ink-soft);">
+            Tip: For ShipMonk &amp; UTC-billed 3PLs, export Shopify orders with a ±1 day buffer at month-start/end. Have scanned PDFs or messy multi-tab files? <a href="/concierge.html" style="color:var(--brand);font-weight:600;">Use our $199 Concierge 3-Mo Audit →</a>
           </p>
 
           <div class="sample-bar">
-            <span class="sample-label">No CSV handy? Test with realistic data:</span>
+            <span class="sample-label">Test every feature unlocked with realistic sample data:</span>
             <div class="sample-btns">
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-sample-shipbob">ShipBob 3-Mo Sample</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-sample-shipbob">ShipBob 3-Mo Sample (with VTR)</button>
               <button type="button" class="btn btn-secondary btn-sm" id="btn-sample-regional">Regional 3PL Sample</button>
             </div>
           </div>
@@ -92,7 +135,7 @@
       </div>
     </section>
 
-    <!-- Editable Rate Card & Column Mapper -->
+    <!-- Editable Rate Card, Local Client Profiles & Column Mapper -->
     <section id="config-section" class="card config-section hidden" aria-label="Contract rate card and column mapping">
       <div class="config-header">
         <div class="config-title">
@@ -102,6 +145,23 @@
         <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-config">Hide Rate Card</button>
       </div>
       <div class="config-body" id="config-body">
+        <!-- Multi-Client Local Rate Card Profiles (Agency / Bookkeeper Feature) -->
+        <div class="profile-bar">
+          <div class="profile-controls">
+            <strong style="font-size:12.5px;color:var(--ink);">Local Client Profiles:</strong>
+            <select id="profile-select" aria-label="Saved local client rate-card profiles">
+              <option value="">— Default Rate Card —</option>
+            </select>
+            <input type="text" id="profile-name" placeholder="Client / Brand name" style="width:155px;" />
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-save-profile">Save Locally</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-delete-profile">Delete</button>
+          </div>
+          <div class="profile-controls">
+            <input type="text" id="whitelabel-firm" placeholder="White-Label Firm Name (PDF header)" style="width:210px;" />
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-export-profiles" title="Export all local client profiles as JSON backup">Backup JSON</button>
+          </div>
+        </div>
+
         <div class="config-grid">
           <div class="field">
             <label for="rc-basePick">Base Pick &amp; Pack ($/order)</label>
@@ -120,6 +180,14 @@
             <input type="number" step="1.00" min="0" id="rc-receivingRate" value="35.00" />
           </div>
           <div class="field">
+            <label for="rc-returnRate">Returns Handling ($/return)</label>
+            <input type="number" step="0.25" min="0" id="rc-returnRate" value="3.00" />
+          </div>
+          <div class="field">
+            <label for="rc-packagingRate">Packaging / Box ($/order)</label>
+            <input type="number" step="0.05" min="0" id="rc-packagingRate" value="0.85" />
+          </div>
+          <div class="field">
             <label for="rc-shippingCap">Shipping Outlier Cap ($/parcel)</label>
             <input type="number" step="0.50" min="0" id="rc-shippingCap" value="12.00" />
           </div>
@@ -134,23 +202,23 @@
         </div>
 
         <div class="toggle-row">
-          <label><input type="checkbox" id="rc-allowCard" /> Contract authorizes 3% Credit Card Surcharges</label>
+          <label><input type="checkbox" id="rc-allowCard" /> Contract authorizes explicit Credit Card Surcharges</label>
           <label><input type="checkbox" id="rc-allowAdmin" /> Contract authorizes Portal / Tech / Admin Fees</label>
         </div>
         <p style="margin:8px 0 0;font-size:12px;color:var(--ink-soft);">
-          Tip: On USD credit-card accounts (e.g., ShipBob), 3% card fees are often baked directly into bin/pallet storage &amp; accessorial line items (e.g., $40.00 pallet → $41.20). Enter your pre-card contracted base rate above to expose hidden 3% markups.
+          Tip: Enter your signed pre-surcharge contract rates above to flag unit-rate breaches and explicit credit card processing surcharges automatically.
         </p>
 
         <details id="col-map-details" style="margin-top:14px;">
-          <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--ink-muted);">Adjust CSV Column Mapping (Auto-Detected)</summary>
+          <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--ink-muted);">Adjust Column Mapping (Auto-Detected)</summary>
           <div class="config-grid" id="col-map-grid" style="margin-top:12px;"></div>
         </details>
 
         <div class="schema-box" id="schema-box">
           <div class="schema-head">
             <div>
-              <div class="schema-title">Using another 3PL format or missing fee aliases? Request native support (24h)</div>
-              <div class="schema-sub">Shares <strong>only</strong> your CSV column headers &amp; unique fee names — zero dollar amounts, zero order IDs, zero customer data.</div>
+              <div class="schema-title">Using a regional 3PL format or new fee alias? Request native support (24h)</div>
+              <div class="schema-sub">Shares <strong>only</strong> your column headers &amp; unique fee names — zero dollar amounts, zero order IDs, zero customer data.</div>
             </div>
             <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-schema">Inspect &amp; Send Headers Only</button>
           </div>
@@ -158,7 +226,7 @@
             <div class="config-grid">
               <div class="field">
                 <label for="schema-provider">3PL / Warehouse Name (optional)</label>
-                <input type="text" id="schema-provider" placeholder="e.g. ShipBob, ShipMonk, Red Stag, Regional 3PL" />
+                <input type="text" id="schema-provider" placeholder="e.g. ShipBob, ShipMonk, Regional 3PL" />
               </div>
               <div class="field">
                 <label for="schema-email">Email to notify when added (optional)</label>
@@ -188,7 +256,7 @@
           <div class="kpi-sub" id="kpi-spend-sub">0 lines</div>
         </div>
         <div class="card kpi-card">
-          <div class="kpi-label">Recoverable Overcharges</div>
+          <div class="kpi-label">Total Flagged Variance</div>
           <div class="kpi-value mono danger" id="kpi-recoverable">$0.00</div>
           <div class="kpi-sub" id="kpi-recoverable-sub">0% of audited spend</div>
         </div>
@@ -201,6 +269,24 @@
           <div class="kpi-label">Flagged Exception Lines</div>
           <div class="kpi-value mono" id="kpi-flagged">0</div>
           <div class="kpi-sub" id="kpi-flagged-sub">0% of total lines</div>
+        </div>
+      </div>
+
+      <!-- Honest Dual-Bucket Claim Separation -->
+      <div class="bucket-grid" aria-label="Dual-bucket claim separation">
+        <div class="bucket-card bucket-confirmed" id="bucket-card-confirmed" role="button" tabindex="0">
+          <div>
+            <div class="bucket-title">Bucket 1 · Confirmed Billing Claims (Credit-Ready)</div>
+            <div class="bucket-desc" id="bucket-confirmed-sub">Duplicates, uncontracted fees, rate breaches, WMS penalties &amp; cancelled Shopify orders</div>
+          </div>
+          <div class="bucket-amt mono" style="color:var(--danger);" id="bucket-confirmed-amt">$0.00</div>
+        </div>
+        <div class="bucket-card bucket-proof" id="bucket-card-proof" role="button" tabindex="0">
+          <div>
+            <div class="bucket-title">Bucket 2 · Items Requiring 3PL Proof / Amendment</div>
+            <div class="bucket-desc" id="bucket-proof-sub">Postage outliers, MoM drift, compliance &amp; storage exceptions — request backup first</div>
+          </div>
+          <div class="bucket-amt mono" style="color:var(--warn);" id="bucket-proof-amt">$0.00</div>
         </div>
       </div>
 
@@ -217,13 +303,13 @@
         <div class="card">
           <div class="panel-head">
             <h2>Monthly Spend, Flagged Variance &amp; CPO Trend</h2>
-            <span class="panel-sub">Total billed vs. flagged overcharges</span>
+            <span class="panel-sub">Total billed vs. flagged variance</span>
           </div>
           <div class="panel-body" id="monthly-chart"></div>
         </div>
         <div class="card">
           <div class="panel-head">
-            <h2>Overcharges by Audit Rule</h2>
+            <h2>Variance by Audit Rule</h2>
             <span class="panel-sub">Exact primary attribution (zero double-counting)</span>
           </div>
           <div class="panel-body">
@@ -254,10 +340,10 @@
         </div>
       </div>
 
-      <!-- Amazon / Walmart Carrier VTR Compliance Card (#46) -->
+      <!-- Amazon / Walmart Carrier VTR Compliance Card -->
       <div class="card hidden" id="vtr-card">
         <div class="panel-head">
-          <h2>Carrier &amp; Amazon FBM VTR Compliance Check</h2>
+          <h2>Exclusive · Amazon &amp; Walmart FBM Carrier VTR Compliance Check</h2>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <span class="vtr-badge vtr-safe" id="vtr-badge">PASS</span>
             <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-copy-vtr">Copy Carrier-Switch Notice</button>
@@ -290,11 +376,12 @@
       <div class="card">
         <div class="panel-head">
           <h2>Line-Item Exception Ledger</h2>
-          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <label style="font-size:12.5px;color:var(--ink-muted);display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
               <input type="checkbox" id="chk-anonymize" /> Mask Order &amp; Tracking IDs
             </label>
-            <button type="button" class="btn btn-secondary btn-sm" id="btn-export-csv">Export Exceptions CSV</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-export-csv">Export 17-Col CSV</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-export-pdf">Export CFO PDF</button>
           </div>
         </div>
         <div class="table-controls">
@@ -311,22 +398,35 @@
                 <th>Billed Fee Line</th>
                 <th class="num">Invoiced</th>
                 <th class="num">Expected</th>
-                <th class="num">Overcharge</th>
-                <th>Audit Rule &amp; Evidence</th>
+                <th class="num">Variance</th>
+                <th>Bucket, Rule &amp; Evidence</th>
               </tr>
             </thead>
             <tbody id="exception-tbody"></tbody>
           </table>
         </div>
+        <!-- Local Pro Paywall Banner (shown ONLY on real uploaded files when not yet unlocked) -->
+        <div id="pro-gate-banner" class="pro-gate-banner hidden">
+          <div>
+            <h3 id="pro-gate-title">Showing Top 3 Exceptions Free — Unlock Full Evidence Pack</h3>
+            <p id="pro-gate-desc">
+              Unlock every remaining row, the 17-column forensic CSV, white-label CFO PDF report, itemized dual-bucket dispute email, and VTR warning notice — with a 30-Day Money-Back Guarantee if we find under $150 or your 3PL disproves confirmed claims.
+            </p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-accent" id="btn-gate-unlock">Unlock Local Pro ($39 · 30-Day Pass)</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-gate-have-key">Enter License Key</button>
+          </div>
+        </div>
         <div style="padding:12px 20px;font-size:12.5px;color:var(--ink-soft);" id="table-footer-note"></div>
       </div>
 
-      <!-- Dispute Email + Step 0 Waitlist CTA -->
+      <!-- Dual-Bucket Dispute Email + Local 30-Day Credit Ledger -->
       <div class="recovery-grid">
         <div class="card">
           <div class="panel-head">
-            <h2>Auto-Drafted 3PL Credit Request Email</h2>
-            <button type="button" class="btn btn-primary btn-sm" id="btn-copy-email">Copy Email</button>
+            <h2>Auto-Drafted Dual-Bucket 3PL Credit Email</h2>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-copy-email">Copy Full Email</button>
           </div>
           <div class="panel-body">
             <div class="config-grid" style="margin-bottom:12px;">
@@ -343,42 +443,343 @@
           </div>
         </div>
 
-        <aside class="waitlist-card" id="waitlist-panel">
+        <!-- Local 30-Day Dispute Window Countdown & Promised Credit Ledger -->
+        <div class="card">
+          <div class="panel-head">
+            <h2>Local 30-Day Dispute &amp; Credit Ledger</h2>
+            <span class="panel-sub">Stored only in your browser</span>
+          </div>
+          <div class="panel-body">
+            <form class="ledger-form" id="credit-ledger-form">
+              <div class="field">
+                <label for="cl-invoice">Invoice / Client Ref</label>
+                <input type="text" id="cl-invoice" placeholder="e.g. INV-2026-12" required />
+              </div>
+              <div class="field">
+                <label for="cl-date">Invoice Date</label>
+                <input type="date" id="cl-date" required />
+              </div>
+              <div class="field">
+                <label for="cl-amount">Claimed ($)</label>
+                <input type="number" step="0.01" min="0" id="cl-amount" placeholder="420.50" required />
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Log Claim</button>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Invoice</th>
+                    <th>30-Day Window</th>
+                    <th class="num">Claimed</th>
+                    <th>Status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="credit-ledger-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PERMANENT BELOW-THE-FOLD SECTION 1: ROI & Competitor Comparison Anchor -->
+    <section class="section-block" id="compare-section" aria-labelledby="compare-heading">
+      <div class="section-head">
+        <span class="seo-kicker">WHY INDEPENDENT BRANDS &amp; BOOKKEEPERS SWITCH</span>
+        <h2 id="compare-heading">Enterprise-Grade 3PL Rules Without the $1,000/mo Demo, 40% Cut, or NDA Exposure</h2>
+        <p>Most 3PL billing leaks drain 3%–5% of monthly fulfillment spend. Compare how UseLedgerDrift stacks up against enterprise platforms, contingency agencies, and ad-funded free tools.</p>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Evaluation Criteria</th>
+                <th>UseLedgerDrift (Local Pro)</th>
+                <th>Enterprise Platforms (Implentio / FreightOptics)</th>
+                <th>Contingency Agencies (71lbs / Gain-Share)</th>
+                <th>Ad-Funded Free Tools / Manual Excel</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Pricing &amp; Recovery Cut</strong></td>
+                <td><strong style="color:var(--brand);">$39 / 30-day pass or $99/mo Agency · 0% cut</strong></td>
+                <td>$1,000+/month minimum · Sales demo required</td>
+                <td>35%–40% of every credit recovered ($1,200 cut on $3k)</td>
+                <td>6–10 hrs/mo finance labor ($300–$500) or display ads</td>
+              </tr>
+              <tr>
+                <td><strong>Data Privacy &amp; NDA</strong></td>
+                <td><strong style="color:var(--brand);">100% browser-local · 0 uploads · 0 ad scripts</strong></td>
+                <td>Cloud upload + multi-week API / ERP integration</td>
+                <td>Full account credentials &amp; contracts handed over</td>
+                <td>Ad-network JS trackers on financial pages / manual errors</td>
+              </tr>
+              <tr>
+                <td><strong>169 Renamed Surcharges</strong></td>
+                <td><strong>Built-in cross-month alias normalization</strong></td>
+                <td>Custom onboarding rules</td>
+                <td>Parcel carrier focus only (misses 3PL warehouse fees)</td>
+                <td>Manual VLOOKUP breaks every time a 3PL renames a fee</td>
+              </tr>
+              <tr>
+                <td><strong>Amazon/Walmart FBM VTR</strong></td>
+                <td><strong>Built-in (11 approved / 14 non-integrated carriers)</strong></td>
+                <td>Not included</td>
+                <td>Not included</td>
+                <td>Not included</td>
+              </tr>
+              <tr>
+                <td><strong>10 Native 3PL/WMS Presets</strong></td>
+                <td><strong>ShipBob, ShipMonk, Flexport, ShipHero, Extensiv, Red Stag, Mintsoft, Packiyo, Logiwa, Infoplus</strong></td>
+                <td>Custom connectors</td>
+                <td>UPS/FedEx carrier files only</td>
+                <td>Limited to 2–3 formats or manual 5-col reformatting</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PERMANENT BELOW-THE-FOLD SECTION 2: 60-Second Zero-Upload Walkthrough -->
+    <section class="section-block" id="walkthrough-section" aria-labelledby="walkthrough-heading">
+      <div class="card walkthrough-card">
+        <div>
+          <span class="seo-kicker">VERIFY ZERO UPLOAD YOURSELF IN 60 SECONDS</span>
+          <h2 id="walkthrough-heading" style="margin:0 0 10px;font-size:24px;letter-spacing:-0.02em;">Built for Paranoid CFOs &amp; NDA-Bound Bookkeepers</h2>
+          <p style="margin:0 0 14px;color:var(--ink-muted);font-size:14.5px;">
+            Unlike cloud SaaS auditors that promise "24-hour deletion" or ad-supported local tools that load third-party ad networks on the same page as your financial CSVs, UseLedgerDrift runs <strong>zero ad trackers and zero server uploads</strong> during file parsing and audit execution.
+          </p>
+          <ol style="margin:0 0 16px;padding-left:18px;color:var(--ink-muted);font-size:13.5px;line-height:1.7;">
+            <li>Press <code>F12</code> → open Chrome <strong>DevTools → Network</strong> (or switch on Airplane Mode).</li>
+            <li>Drop 1–6 months of 3PL CSV or Excel (<code>.xlsx</code>) exports into UseLedgerDrift.</li>
+            <li>Watch <code>0 requests / 0 bytes</code> leave your laptop while confirmed claims, renamed fees, and VTR risks populate in seconds.</li>
+          </ol>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-walkthrough-demo">Run 3-Mo ShipBob Sample Now</button>
+            <a href="/security.html" class="btn btn-secondary btn-sm">Read Full Security Verification →</a>
+          </div>
+        </div>
+
+        <div class="video-stage">
           <div>
-            <h3 id="waitlist-headline">Want automated monthly 3PL + PDF contract audits?</h3>
-            <p>
-              We are onboarding 10 founding e-commerce brands ($10k+/mo fulfillment spend) for hands-free monthly invoice protection.
-            </p>
-            <ul class="waitlist-points">
-              <li>Forward 3PL PDF &amp; Excel bills automatically via email</li>
-              <li>Versioned contract rate-card parsing (tiered picks, pallet storage, carrier markups)</li>
-              <li>Automated Shopify 3-way order match &amp; Amazon VTR carrier-switch alerts</li>
+            <div style="font-size:11.5px;font-family:var(--font-mono);color:#86efac;margin-bottom:6px;">LIVE ARCHITECTURE PROOF · USELEDGERDRIFT.COM</div>
+            <div style="font-size:17px;font-weight:700;color:#fff;">Chrome DevTools Network Tab During Full 3-Month Audit</div>
+          </div>
+          <div class="devtools-mock">
+            <div>&gt; File Drop: shipbob_oct_nov_dec_2026.xlsx (465 rows)</div>
+            <div>&gt; Engine: 10 native presets · 169 surcharge aliases · Pass A–G</div>
+            <div>&gt; Network Requests Sent During Audit: <strong style="color:#ffffff;">0 requests · 0 B transferred</strong></div>
+            <div>&gt; Result: Confirmed Claims + VTR Risk Notice generated in 18 ms</div>
+          </div>
+          <div style="font-size:12px;color:#b8c7c0;">
+            Zero third-party CDN scripts · Zero ad networks · License verification sends only your License Key (never invoice data).
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PERMANENT BELOW-THE-FOLD SECTION 3: 3-Tier Transparent Pricing -->
+    <section class="section-block" id="pricing-section" aria-labelledby="pricing-heading">
+      <div class="section-head">
+        <span class="seo-kicker">TRANSPARENT PRICING · 0% RECOVERY CUT</span>
+        <h2 id="pricing-heading">Simple, Zero-Commission Pricing — Keep 100% of Every Credit You Recover</h2>
+        <p>Diagnose unlimited rows free locally first. Unlock complete CFO evidence packs only when you see real recoverable dollars on screen.</p>
+      </div>
+
+      <div class="pricing-grid">
+        <!-- L0 -->
+        <div class="pricing-card">
+          <div>
+            <span class="pricing-badge">L0 · Free Instant Diagnostic</span>
+            <h3 style="margin:0;font-size:19px;">Free Local Diagnostic</h3>
+            <div class="pricing-price mono">$0 <span>/ forever · no login</span></div>
+            <p style="margin:6px 0 0;font-size:13px;color:var(--ink-muted);">Verify whether your 3PL is overcharging you before spending a dollar.</p>
+            <ul class="pricing-list">
+              <li><span class="check-dot">✓</span><span>Unlimited CSV &amp; <code>.xlsx</code> rows processed 100% locally</span></li>
+              <li><span class="check-dot">✓</span><span>Total variance + Dual-Bucket (Confirmed vs. Needs Proof) totals</span></li>
+              <li><span class="check-dot">✓</span><span>Monthly CPO chart, rule breakdown &amp; renamed-fee alert banner</span></li>
+              <li><span class="check-dot">✓</span><span>Amazon/Walmart FBM VTR score + Top 3 highest-dollar rows free</span></li>
+              <li><span class="check-dot">✓</span><span>Full export preview unlocked on built-in Demo samples</span></li>
             </ul>
           </div>
-          <form class="waitlist-form" id="waitlist-form">
-            <input type="email" id="wl-email" required placeholder="Work email (e.g. ops@yourbrand.com)" />
-            <input type="text" id="wl-provider" placeholder="Current 3PL (e.g. ShipBob, ShipMonk, Regional)" />
-            <input type="text" id="wl-spend" placeholder="Approx. monthly 3PL spend (e.g. $25k/mo)" />
-            <button type="submit" class="btn btn-accent">Request Founding Access ($79/mo Lock-In)</button>
-            <div id="wl-msg" style="font-size:12.5px;color:#a7e3d0;min-height:18px;"></div>
-          </form>
-        </aside>
+          <a href="#dropzone" class="btn btn-secondary" style="width:100%;">Start Free Diagnostic ↑</a>
+        </div>
+
+        <!-- L1 -->
+        <div class="pricing-card featured">
+          <div>
+            <span class="pricing-badge">L1 · Most Popular for DTC Brands</span>
+            <h3 style="margin:0;font-size:19px;">Local Pro Pass</h3>
+            <div class="pricing-price mono">$39 <span>one-time · 30-day unlimited</span></div>
+            <p style="margin:6px 0 0;font-size:13px;color:var(--ink-muted);">No recurring subscription trap — audit 3–6 months of bills in one pass. Or <strong>$149/year</strong> unlimited.</p>
+            <ul class="pricing-list">
+              <li><span class="check-dot">✓</span><span><strong>Unlimited CSV &amp; XLSX audits</strong> for 30 days (no auto-renewal)</span></li>
+              <li><span class="check-dot">✓</span><span>Complete <strong>17-column forensic Exceptions CSV</strong> (untruncated)</span></li>
+              <li><span class="check-dot">✓</span><span><strong>CFO Executive PDF Report</strong> with Dual-Bucket separation</span></li>
+              <li><span class="check-dot">✓</span><span>Auto-drafted <strong>Dual-Bucket Credit Email</strong> &amp; <strong>VTR Stop-Switch Notice</strong></span></li>
+              <li><span class="check-dot">✓</span><span>Local 30-day dispute countdown &amp; promised credit ledger</span></li>
+              <li><span class="check-dot">✓</span><span><strong>30-Day Dual-Condition Money-Back Guarantee</strong> (<a href="/refund.html" style="color:var(--brand);font-weight:600;">terms</a>)</span></li>
+            </ul>
+          </div>
+          <div style="display:grid;gap:8px;">
+            <button type="button" class="btn btn-primary" style="width:100%;" data-open-pro="pro30">Get 30-Day Local Pro Pass — $39</button>
+            <button type="button" class="btn btn-secondary btn-sm" style="width:100%;" data-open-pro="pro365">Or Annual Unlimited Pass — $149/yr (Save 68%)</button>
+          </div>
+        </div>
+
+        <!-- L2-A -->
+        <div class="pricing-card">
+          <div>
+            <span class="pricing-badge">L2 · E-Commerce Bookkeepers &amp; CFOs</span>
+            <h3 style="margin:0;font-size:19px;">Agency / Bookkeeper Pack</h3>
+            <div class="pricing-price mono">$99 <span>/ month · or $790/yr</span></div>
+            <p style="margin:6px 0 0;font-size:13px;color:var(--ink-muted);">Founding firm rate (first 20 firms) · 75% less than $399/mo cloud competitors, with zero NDA upload risk.</p>
+            <ul class="pricing-list">
+              <li><span class="check-dot">✓</span><span><strong>Unlimited client brands</strong> (no per-brand seat tax)</span></li>
+              <li><span class="check-dot">✓</span><span>Local multi-client Rate Card library + JSON team backup</span></li>
+              <li><span class="check-dot">✓</span><span><strong>White-label CFO PDF reports</strong> with your firm's header</span></li>
+              <li><span class="check-dot">✓</span><span><strong>24-hour priority support</strong> for custom regional 3PL headers</span></li>
+              <li><span class="check-dot">✓</span><span>Optional <strong>30% lifetime referral commission</strong> partner track</span></li>
+            </ul>
+          </div>
+          <div style="display:grid;gap:8px;">
+            <button type="button" class="btn btn-primary" style="width:100%;" data-open-pro="agency">Get Agency Local Pack — $99/mo</button>
+            <a href="/3pl-audit-for-ecommerce-bookkeepers.html" class="btn btn-secondary btn-sm" style="width:100%;">Bookkeeper Pilot ($0 Upfront) →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Isolated Concierge Service Link (Separated from Software Checkout for MoR Compliance) -->
+      <div class="concierge-strip">
+        <div>
+          <strong style="font-size:14.5px;color:var(--ink);">Have scanned PDFs, multi-tab Excel workbooks, or no time to run CSVs yourself?</strong>
+          <div style="font-size:13px;color:var(--ink-muted);margin-top:2px;">
+            Use our standalone <strong>$199 3-Month Concierge Forensic Audit</strong> (billed via direct B2B invoice, 0% cut, refunded if under $500 found).
+          </div>
+        </div>
+        <a href="/concierge.html" class="btn btn-secondary btn-sm">Learn About Concierge PDF Audit →</a>
+      </div>
+    </section>
+
+    <!-- PERMANENT BELOW-THE-FOLD SECTION 4: Founder Trust & Guarantee -->
+    <section class="section-block" id="founder-section" aria-labelledby="founder-heading">
+      <div class="founder-grid">
+        <div class="card" style="padding:24px;">
+          <span class="seo-kicker">100% INDEPENDENT · ZERO 3PL AFFILIATION</span>
+          <h2 id="founder-heading" style="margin:0 0 10px;font-size:21px;">Built &amp; Maintained by Ethan — Direct Founder Support</h2>
+          <p style="margin:0 0 12px;color:var(--ink-muted);font-size:14px;">
+            UseLedgerDrift is an independent software product — we do <strong>not</strong> operate a competing 3PL warehouse, we do <strong>not</strong> take kickbacks to move your inventory, and we never run ad trackers on your financial data. Every rule in our 169-alias surcharge engine comes directly from real ShipBob, ShipMonk, Flexport, Extensiv, Mintsoft, and regional 3PL invoices.
+          </p>
+          <p style="margin:0;font-size:13.5px;color:var(--ink);">
+            <strong>Direct Founder Email:</strong> <a href="mailto:ethan@useledgerdrift.com" style="color:var(--brand);font-weight:700;">ethan@useledgerdrift.com</a> · Typical reply under 12 hours.
+          </p>
+        </div>
+
+        <div class="guarantee-box">
+          <h3 style="margin:0 0 8px;font-size:17px;color:var(--brand);">30-Day Dual-Condition Money-Back Guarantee</h3>
+          <p style="margin:0 0 10px;font-size:13.5px;color:var(--ink-muted);">
+            Try Local Pro completely risk-free. If within 30 days of purchase:
+          </p>
+          <ul style="margin:0 0 12px;padding-left:18px;font-size:13.5px;color:var(--ink);display:grid;gap:6px;">
+            <li>We uncover <strong>less than $150</strong> in verifiable billing discrepancies, <strong>OR</strong></li>
+            <li>Your 3PL provides signed documentation disproving our confirmed flagged claims,</li>
+          </ul>
+          <p style="margin:0;font-size:13px;color:var(--ink-muted);">
+            Email <a href="mailto:ethan@useledgerdrift.com" style="color:var(--brand);font-weight:600;">ethan@useledgerdrift.com</a> for a <strong>100% refund — no questions asked</strong>. <a href="/refund.html" style="color:var(--brand);font-weight:600;">Full policy →</a>
+          </p>
+        </div>
       </div>
     </section>
   </main>
 
+  <!-- Pro Unlock & License Key Activation Modal -->
+  <div id="pro-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pro-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="pro-modal-title">UseLedgerDrift Local Pro Access</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-modal" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-tabs">
+        <button type="button" class="modal-tab active" id="tab-get-pro" data-tab="buy">Get Local Pro Pass</button>
+        <button type="button" class="modal-tab" id="tab-activate-key" data-tab="activate">Activate License Key</button>
+      </div>
+      <div class="modal-body" id="modal-panel-buy">
+        <div style="font-size:13.5px;color:var(--ink-muted);" id="modal-buy-intro">
+          Unlock unlimited local CSV/XLSX exports, CFO Executive PDF reports, dual-bucket credit emails, VTR notices, and local multi-client profiles. Backed by our <strong>30-Day Dual-Condition Refund Guarantee</strong>.
+        </div>
+        <div class="field">
+          <label for="pro-plan-select">Select Software License Tier</label>
+          <select id="pro-plan-select">
+            <option value="pro30">Local Pro Pass — $39 One-Time (30-Day Unlimited, No Auto-Renew)</option>
+            <option value="pro365">Local Pro Annual — $149 / Year (Unlimited Audits, Save 68%)</option>
+            <option value="agency">Agency / Bookkeeper Local Pack — $99 / Month (Unlimited Clients + White-Label PDF)</option>
+          </select>
+        </div>
+        <div id="modal-checkout-area">
+          <form id="pro-invoice-form" style="display:grid;gap:10px;">
+            <div class="field">
+              <label for="pro-req-email">Work Email (to receive invoice link &amp; License Key)</label>
+              <input type="email" id="pro-req-email" required placeholder="finance@yourbrand.com" />
+            </div>
+            <div class="field">
+              <label for="pro-req-3pl">Primary 3PL / Firm Name (optional)</label>
+              <input type="text" id="pro-req-3pl" placeholder="e.g. ShipBob / ShipMonk / Firm Name" />
+            </div>
+            <button type="submit" class="btn btn-primary" id="btn-pro-submit" style="width:100%;">Request Instant Invoice &amp; License Key</button>
+            <div id="pro-req-msg" style="font-size:12.5px;color:var(--brand);font-weight:600;min-height:18px;"></div>
+          </form>
+        </div>
+        <div style="font-size:12px;color:var(--ink-soft);border-top:1px solid var(--border);padding-top:10px;">
+          Privacy note: Only your email and selected plan are submitted — zero invoice rows or financial data ever leave your browser. Prefer direct email? Write <a href="mailto:ethan@useledgerdrift.com" style="color:var(--brand);font-weight:600;">ethan@useledgerdrift.com</a>.
+        </div>
+      </div>
+      <div class="modal-body hidden" id="modal-panel-activate">
+        <div style="font-size:13.5px;color:var(--ink-muted);">
+          Paste your UseLedgerDrift License Key below. Activation sends <strong>only</strong> your key to <code>/api/verify-license</code> — zero invoice data is transmitted, and all audits remain 100% offline afterward.
+        </div>
+        <form id="license-activate-form" style="display:grid;gap:10px;">
+          <div class="field">
+            <label for="license-key-input">License Key</label>
+            <input type="text" id="license-key-input" class="mono" required placeholder="LD-PRO-20270123-XXXXXXXX" />
+          </div>
+          <button type="submit" class="btn btn-primary" id="btn-verify-key" style="width:100%;">Verify &amp; Unlock Locally</button>
+          <div id="license-msg" style="font-size:12.5px;min-height:18px;"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <footer class="footer">
     <div class="container footer-inner">
-      <span>LedgerDrift · Free, Browser-Only 3PL Billing Audit &amp; VTR Compliance Tool — Zero Files Uploaded.</span>
-      <nav class="footer-links" aria-label="3PL Audit Guides">
-        <a href="shipbob-audit.html">ShipBob Audit Guide</a>
-        <a href="shipmonk-audit.html">ShipMonk Audit Guide</a>
-        <a href="3pl-checklist.html">2026 3PL Audit Checklist</a>
+      <div>
+        <strong>UseLedgerDrift — 3PL Invoice Audit</strong> · Browser-Only 3PL Billing Audit &amp; VTR Compliance Tool · Contact: <a href="mailto:ethan@useledgerdrift.com" style="color:var(--brand);">ethan@useledgerdrift.com</a>
+      </div>
+      <nav class="footer-links" aria-label="Guides &amp; Legal">
+        <a href="/2027-3pl-gri-surcharge-audit.html">2027 GRI Guide</a>
+        <a href="/amazon-fbm-vtr-carrier-switch-checker.html">Amazon FBM VTR</a>
+        <a href="/shipbob-audit.html">ShipBob Audit</a>
+        <a href="/shipmonk-audit.html">ShipMonk Audit</a>
+        <a href="/flexport-invoice-audit.html">Flexport DSKU</a>
+        <a href="/ups-missing-pld-payer-rebilling-3pl-dispute.html">UPS Missing PLD</a>
+        <a href="/implentio-alternative.html">Implentio Alternative</a>
+        <a href="/3pl-checklist.html">2027 Checklist</a>
+        <a href="/3pl-audit-for-ecommerce-bookkeepers.html">Bookkeepers</a>
+        <a href="/concierge.html">PDF Concierge</a>
+        <a href="/security.html">Security</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/terms.html">Terms</a>
+        <a href="/refund.html">Refund Policy</a>
       </nav>
     </div>
   </footer>
 
-  <script src="engine.js"></script>
-  <script src="app.js"></script>
+  <script src="/engine.js"></script>
+  <script src="/local-io.js"></script>
+  <script src="/app.js"></script>
 </body>
 </html>

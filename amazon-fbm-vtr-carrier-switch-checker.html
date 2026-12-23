@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amazon FBM &amp; Walmart VTR 3PL Carrier-Switch Checker (UniUni, GOFO, SpeedX, PiggyShip) | UseLedgerDrift</title>
+  <meta name="description" content="Scan your 3PL billing CSV or Excel export locally in 5 seconds to catch unapproved carriers (UniUni, GOFO Express, SpeedX, PiggyShip, Veho, YunExpress) and blank tracking numbers before Amazon FBM VTR drops below 95%." />
+  <link rel="canonical" href="https://useledgerdrift.com/amazon-fbm-vtr-carrier-switch-checker.html" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://useledgerdrift.com/amazon-fbm-vtr-carrier-switch-checker.html" />
+  <meta property="og:title" content="Amazon FBM VTR 3PL Carrier-Switch Checker | UseLedgerDrift — 3PL Invoice Audit" />
+  <meta property="og:description" content="The only browser-local 3PL invoice auditor that flags non-integrated carrier swaps (UniUni, GOFO, SpeedX, PiggyShip) and drafts an urgent VTR stop-switch notice." />
+  <meta property="og:image" content="https://useledgerdrift.com/og-card.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Can a 3PL using UniUni, GOFO Express, SpeedX, or PiggyShip suspend my Amazon FBM listings?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Amazon requires a Valid Tracking Rate (VTR) of at least 95% across integrated carriers in each category over a rolling 30-day window. When a 3PL quietly rate-shops orders onto non-integrated last-mile couriers like UniUni, GOFO, SpeedX, or PiggyShip, those shipments count as invalid tracking and can trigger category-level FBM suspension."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How does UseLedgerDrift detect silent 3PL carrier switches?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "UseLedgerDrift inspects both the Carrier/Service Level column and actual tracking number prefixes (such as UUS for UniUni, GFUS for GOFO, SPX for SpeedX, and PG for PiggyShip) against 11 approved integrated carriers and 14 high-risk non-integrated couriers — 100% locally in your browser."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="/" class="brand"><span class="brand-mark">LD</span><span>UseLedgerDrift</span></a>
+      <nav class="topbar-nav">
+        <a href="/#pricing-section">Pricing</a>
+        <a href="/2027-3pl-gri-surcharge-audit.html">2027 GRI</a>
+        <a href="/3pl-audit-for-ecommerce-bookkeepers.html">For Bookkeepers</a>
+        <a href="/security.html">Security</a>
+      </nav>
+      <div class="topbar-actions">
+        <a href="/?demo=shipbob" class="btn btn-secondary btn-sm">See Live VTR Warning Demo</a>
+        <a href="/" class="btn btn-primary btn-sm">Scan My 3PL Export</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="seo-hero">
+      <span class="seo-kicker">EXCLUSIVE MARKETPLACE GUARD · 11 APPROVED / 14 HIGH-RISK COURIERS</span>
+      <h1>Stop Silent 3PL Carrier Switches From Killing Your Amazon FBM Valid Tracking Rate (VTR)</h1>
+      <p class="hero-sub">
+        After the 2027 UPS, FedEx, and USPS rate hikes, 3PL rate-shopping engines routinely swap standard parcels onto cheap regional couriers like <strong>UniUni, GOFO Express, SpeedX, PiggyShip, or Yanwen</strong> without telling you. One bad week pushes Amazon FBM VTR below <strong>95%</strong> and suspends your listings.
+      </p>
+      <div class="seo-cta-row">
+        <a href="/" class="btn btn-primary">Check Your 3PL CSV / XLSX Free (Zero Upload)</a>
+        <a href="/?demo=shipbob" class="btn btn-secondary">Load Live Demo Showing UniUni/SpeedX Flag</a>
+      </div>
+    </section>
+
+    <div class="callout-warn">
+      <strong>Why Tracking Prefixes Matter:</strong> Many 3PL billing exports hide the real courier under a generic label like <code>Standard Parcel</code> or <code>Economy Ground</code>. UseLedgerDrift inspects <strong>both</strong> the carrier label and regex tracking prefixes (<code>UUS...</code>, <code>GFUS...</code>, <code>SPX...</code>, <code>PG...</code>, <code>YT...</code>, <code>4PX...</code>) so disguised downgrades are caught immediately.
+    </div>
+
+    <section class="seo-grid">
+      <article class="card seo-card">
+        <h2>11 Amazon/Walmart Integrated Whitelist Carriers</h2>
+        <p>UPS (<code>1Z...</code>), USPS (<code>92/93/94/95...</code>), FedEx (12/15/20/22-digit), DHL, Amazon Shipping (<code>TBA...</code>), OnTrac / LaserShip, OSM Worldwide, GLS, Pitney Bowes, Canada Post, and Spee-Dee.</p>
+      </article>
+      <article class="card seo-card">
+        <h2>14 Flagged High-Risk Non-Integrated Couriers</h2>
+        <p>UniUni (<code>UUS...</code>), GOFO Express (<code>GFUS...</code>), PiggyShip (<code>PG...</code>), SpeedX (<code>SPX...</code>), Veho, Better Trucks, Hailify, Cirro / YunExpress (<code>YT...</code>), Swyft, Yanwen (<code>YW...</code>), 4PX / Cainiao, J&amp;T Express, AxleHire, and Pandion — plus blank or invalid tracking numbers.</p>
+      </article>
+    </section>
+
+    <section class="card seo-card" style="margin-bottom:28px;">
+      <h2>What You Get in 5 Seconds Inside UseLedgerDrift</h2>
+      <ol style="margin:10px 0 0;padding-left:20px;color:var(--ink-muted);font-size:14.5px;line-height:1.8;">
+        <li><strong>Instant VTR Pass / Warning / At-Risk Score</strong> calculated against Amazon's 95% threshold across all outbound shipment rows.</li>
+        <li><strong>Carrier Breakdown Chips</strong> exposing exact shipment counts per approved vs. unapproved carrier.</li>
+        <li><strong>Itemized Risk Table + 1-Click Carrier-Switch Stop Notice</strong> listing exact Row #, Date, Order ID, and Tracking # to send to your 3PL account rep immediately — alongside your full financial overcharge audit.</li>
+      </ol>
+    </section>
+
+    <section class="lead-magnet-card">
+      <div>
+        <h2>Protect Your Amazon FBM Account Before Next Month's Close</h2>
+        <p>Drop your email to receive our 2027 Amazon/Walmart FBM 3PL Routing SLA Clause (copy-paste language to lock approved carriers into your 3PL agreement).</p>
+      </div>
+      <form class="waitlist-form" id="vtr-lead-form">
+        <input type="email" id="vtr-email" required placeholder="Work email (e.g. ops@yourbrand.com)" />
+        <button type="submit" class="btn btn-accent">Send Free 3PL Carrier SLA Clause</button>
+        <div id="vtr-msg" style="font-size:12.5px;color:#a7e3d0;min-height:18px;"></div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>UseLedgerDrift — 3PL Invoice Audit · Contact: ethan@useledgerdrift.com</span>
+      <nav class="footer-links">
+        <a href="/">Live Auditor</a>
+        <a href="/2027-3pl-gri-surcharge-audit.html">2027 GRI Guide</a>
+        <a href="/shipbob-audit.html">ShipBob Audit</a>
+        <a href="/shipmonk-audit.html">ShipMonk Audit</a>
+        <a href="/security.html">Security</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const f = document.getElementById('vtr-lead-form');
+      if (!f) return;
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const btn = f.querySelector('button[type="submit"]');
+        const msg = document.getElementById('vtr-msg');
+        btn.disabled = true;
+        btn.textContent = 'Sending...';
+        fetch('https://formspree.io/f/moedbggo', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            submission_type: 'seo_lead_magnet_vtr_sla',
+            _subject: '[UseLedgerDrift] Amazon FBM VTR SLA Clause Request',
+            email: document.getElementById('vtr-email').value.trim(),
+            source_page: '/amazon-fbm-vtr-carrier-switch-checker.html',
+          }),
+        })
+          .then((r) => {
+            if (!r.ok) throw new Error();
+            msg.textContent = 'Sent! You can also test your 3PL CSV right now with zero upload on the home page.';
+            btn.textContent = 'Requested ✓';
+            f.reset();
+          })
+          .catch(() => {
+            msg.textContent = 'Network error — email ethan@useledgerdrift.com.';
+            btn.disabled = false;
+            btn.textContent = 'Send Free 3PL Carrier SLA Clause';
+          });
+      });
+    })();
+  </script>
+</body>
+</html>

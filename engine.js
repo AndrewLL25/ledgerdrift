@@ -566,10 +566,30 @@
     });
 
     // Collect all findings per row first, then pick ONE primary finding + attach secondary tags
+    // Honest Dual-Bucket separation (Confirmed Billing Claims vs. Items Requiring 3PL Proof)
+    function classifyBucket(ruleCode, canonicalFee, rawFee) {
+      if (ruleCode === 'DUPLICATE' || ruleCode === 'RATE_BREACH' || ruleCode === 'UNMATCHED_ORDER') {
+        return { bucket: 'confirmed', bucketLabel: 'Confirmed Billing Claim' };
+      }
+      if (ruleCode === 'UNCONTRACTED') {
+        if (
+          canonicalFee === 'Payment / Card Surcharge' ||
+          canonicalFee === 'Account / Tech / Admin Fee' ||
+          (canonicalFee === 'Carrier Surcharge / Adjustment' &&
+            /missing\s*(pld|package\s*level\s*detail|dimensions)|payer\s*rebilling|non-?compliant\s*label/i.test(rawFee))
+        ) {
+          return { bucket: 'confirmed', bucketLabel: 'Confirmed Billing Claim' };
+        }
+        return { bucket: 'needs_proof', bucketLabel: 'Needs 3PL Proof' };
+      }
+      return { bucket: 'needs_proof', bucketLabel: 'Needs 3PL Proof' };
+    }
+
     const findingsByRow = new Map();
     function recordFinding(item, ruleCode, ruleLabel, severity, expected, evidence) {
       const overcharge = Math.max(0, round2(item.amount - expected));
       if (overcharge <= 0) return;
+      const bInfo = classifyBucket(ruleCode, item.canonicalFee, item.rawFee);
       const entry = {
         rowNum: item.rowNum,
         invoiceId: item.invoiceId,
@@ -586,6 +606,8 @@
         overcharge,
         ruleCode,
         ruleLabel,
+        bucket: bInfo.bucket,
+        bucketLabel: bInfo.bucketLabel,
         severity,
         evidence,
         priority: RULE_PRIORITY[ruleCode] || 99,
@@ -675,7 +697,7 @@
 
       if (
         item.canonicalFee === 'Carrier Surcharge / Adjustment' &&
-        /missing\s*(pld|package\s*level\s*detail|dimensions)|payer\s*rebilling/i.test(item.rawFee)
+        /missing\s*(pld|package\s*level\s*detail|dimensions)|payer\s*rebilling|non-?compliant\s*label/i.test(item.rawFee)
       ) {
         recordFinding(
           item,
@@ -683,7 +705,7 @@
           'Uncontracted / Hidden Fee',
           'high',
           0,
-          `Warehouse WMS data-sync penalty "${item.rawFee}" — typically caused by missing electronic carrier/billing data from the 3PL (high-win-rate dispute).`
+          `Warehouse WMS data-sync / label penalty "${item.rawFee}" — caused by missing electronic carrier/billing data or non-compliant thermal labels from the 3PL (high-win-rate dispute).`
         );
         continue;
       }
@@ -816,7 +838,7 @@
       }
     }
 
-    // ---- Pass D: Optional Shopify Order Cross-Check ----
+    // ---- Pass D: Optional Shopify Order Cross-Check (Excludes Cancelled / Refunded / Unfulfilled) ----
     if (shopifySet) {
       for (const item of normalized) {
         if (item.amount > 0 && item.orderId) {
@@ -825,10 +847,10 @@
             recordFinding(
               item,
               'UNMATCHED_ORDER',
-              'Unmatched Shopify Order',
+              'Unmatched / Cancelled Shopify Order',
               'high',
               0,
-              `Order "${item.orderId}" was billed by 3PL but does not appear in your uploaded Shopify fulfillment CSV.`
+              `Order "${item.orderId}" was billed by your 3PL but is missing, cancelled, refunded, or unfulfilled in your Shopify Orders export.`
             );
           }
         }
@@ -850,6 +872,10 @@
     const totalSpend = round2(normalized.filter((x) => x.amount > 0).reduce((s, x) => s + x.amount, 0));
     const totalCredits = round2(normalized.filter((x) => x.amount < 0).reduce((s, x) => s + Math.abs(x.amount), 0));
     const recoverableTotal = round2(flags.reduce((s, f) => s + f.overcharge, 0));
+    const confirmedFlags = flags.filter((f) => f.bucket === 'confirmed');
+    const needsProofFlags = flags.filter((f) => f.bucket !== 'confirmed');
+    const confirmedTotal = round2(confirmedFlags.reduce((s, f) => s + f.overcharge, 0));
+    const needsProofTotal = round2(needsProofFlags.reduce((s, f) => s + f.overcharge, 0));
     const uniqueOrders = new Set(normalized.map((x) => x.orderId).filter(Boolean));
     const orderCount = uniqueOrders.size;
     const costPerOrder = orderCount > 0 ? round2(totalSpend / orderCount) : 0;
@@ -902,6 +928,10 @@
         totalSpend,
         totalCredits,
         recoverableTotal,
+        confirmedTotal,
+        confirmedRows: confirmedFlags.length,
+        needsProofTotal,
+        needsProofRows: needsProofFlags.length,
         overchargePct: totalSpend > 0 ? round1((recoverableTotal / totalSpend) * 100) : 0,
         orderCount,
         costPerOrder,
@@ -1073,6 +1103,81 @@
     return lines.join('\n');
   }
 
+  // ---- 6c. Shopify Orders Export Cleaner (Excludes Cancelled, Refunded/Voided, and Unfulfilled Orders) ----
+  function extractValidShopifyOrderIds(parsed) {
+    const headers = (parsed && parsed.headers) || [];
+    const rows = (parsed && parsed.rows) || [];
+    const orderCol = headers.find((h) => /^name$/i.test(h) || /order\s*(id|#|no|num|name)/i.test(h));
+    if (!orderCol) {
+      return {
+        error: 'Could not find an Order Name / Order ID column in the Shopify export.',
+        validIds: new Set(),
+        totalRows: rows.length,
+        excludedCancelled: 0,
+        excludedRefunded: 0,
+        excludedUnfulfilled: 0,
+      };
+    }
+
+    const cancelledCol = headers.find((h) => /^cancelled[\s_]*at$/i.test(h) || /cancel(led|ed)?[\s_]*(at|date|status)/i.test(h));
+    const financialCol = headers.find((h) => /^financial[\s_]*status$/i.test(h) || /payment[\s_]*status/i.test(h));
+    const fulfillCol = headers.find((h) => /^fulfillment[\s_]*status$/i.test(h));
+
+    // Shopify exports repeat the Order Name on multi-line-item orders where status columns are only on the first row.
+    // Track per-order status so child line items inherit parent cancellation/fulfillment status safely.
+    const orderMeta = new Map();
+    for (const r of rows) {
+      const raw = String(r[orderCol] || '').trim().replace(/^#/, '').toLowerCase();
+      if (!raw) continue;
+      if (!orderMeta.has(raw)) {
+        orderMeta.set(raw, { cancelled: false, refunded: false, unfulfilled: false, sawFulfilled: false });
+      }
+      const meta = orderMeta.get(raw);
+      const cancelVal = cancelledCol ? String(r[cancelledCol] || '').trim() : '';
+      const finVal = financialCol ? String(r[financialCol] || '').trim().toLowerCase() : '';
+      const fulVal = fulfillCol ? String(r[fulfillCol] || '').trim().toLowerCase() : '';
+
+      if (cancelVal && !/^(false|no|0|null|n\/a|-)$/i.test(cancelVal)) {
+        meta.cancelled = true;
+      }
+      if (/^(refunded|voided)$/.test(finVal)) {
+        meta.refunded = true;
+      }
+      if (/^(fulfilled|partial|partially[\s_]*fulfilled)$/.test(fulVal)) {
+        meta.sawFulfilled = true;
+      } else if (/^(unfulfilled|restocked|cancelled|canceled)$/.test(fulVal)) {
+        meta.unfulfilled = true;
+      }
+    }
+
+    const validIds = new Set();
+    let excludedCancelled = 0;
+    let excludedRefunded = 0;
+    let excludedUnfulfilled = 0;
+
+    for (const [id, meta] of orderMeta.entries()) {
+      if (meta.cancelled) {
+        excludedCancelled += 1;
+      } else if (meta.refunded) {
+        excludedRefunded += 1;
+      } else if (meta.unfulfilled && !meta.sawFulfilled) {
+        excludedUnfulfilled += 1;
+      } else {
+        validIds.add(id);
+      }
+    }
+
+    return {
+      error: null,
+      validIds,
+      totalOrders: orderMeta.size,
+      totalRows: rows.length,
+      excludedCancelled,
+      excludedRefunded,
+      excludedUnfulfilled,
+    };
+  }
+
   // ---- 7. Dispute Email & CSV Export Generators ----
   function generateDisputeEmail(auditResult, opts) {
     const o = Object.assign({ providerName: '3PL Account Team', brandName: '[Your Brand Name]', anonymize: false }, opts);
@@ -1080,17 +1185,34 @@
     const invoices = Array.from(new Set(auditResult.flags.map((f) => f.invoiceId))).slice(0, 8);
     const period = s.months.length > 1 ? `${s.months[0]} to ${s.months[s.months.length - 1]}` : (s.months[0] || 'recent billing period');
 
+    const confirmedFlags = auditResult.flags.filter((f) => f.bucket === 'confirmed');
+    const needsProofFlags = auditResult.flags.filter((f) => f.bucket !== 'confirmed');
+
     const lines = [];
-    lines.push(`Subject: Billing Audit & Credit Request — $${s.recoverableTotal.toLocaleString('en-US', { minimumFractionDigits: 2 })} Discrepancies (${period})`);
+    lines.push(`Subject: Billing Audit & Credit Request — $${s.confirmedTotal.toLocaleString('en-US', { minimumFractionDigits: 2 })} Confirmed Claims (${period})`);
     lines.push('');
     lines.push(`Hi ${o.providerName},`);
     lines.push('');
-    lines.push(`During our routine invoice reconciliation covering ${period} (Invoices: ${invoices.join(', ')}), we identified ${s.flaggedRows} line-item billing discrepancies totaling $${s.recoverableTotal.toFixed(2)} (${s.overchargePct}% of $${s.totalSpend.toLocaleString('en-US', { minimumFractionDigits: 2 })} audited spend).`);
+    lines.push(`During our routine invoice reconciliation covering ${period} (Invoices: ${invoices.join(', ')}), we identified ${s.flaggedRows} line-item variances totaling $${s.recoverableTotal.toFixed(2)} (${s.overchargePct}% of $${s.totalSpend.toLocaleString('en-US', { minimumFractionDigits: 2 })} audited spend). To keep review fast and fair, we separated confirmed billing claims from items that simply need supporting backup:`);
     lines.push('');
-    lines.push('Summary by Issue Category:');
-    auditResult.ruleSummary.forEach((b) => {
-      lines.push(`• ${b.label}: ${b.count} line item(s) — $${b.amount.toFixed(2)} variance`);
-    });
+    lines.push(`1) CONFIRMED BILLING CLAIMS (Requesting Credit Memo: $${s.confirmedTotal.toFixed(2)} across ${s.confirmedRows} line(s)):`);
+    if (confirmedFlags.length === 0) {
+      lines.push('• None in this period.');
+    } else {
+      confirmedFlags.slice(0, 6).forEach((f) => {
+        const ord = o.anonymize && f.orderId !== '—' ? maskId(f.orderId) : f.orderId;
+        lines.push(`• [${f.invoiceId} | ${f.date} | Order ${ord}] ${f.rawFee}: Billed $${f.invoiced.toFixed(2)} vs. Expected $${f.expected.toFixed(2)} (Claim: +$${f.overcharge.toFixed(2)}) — ${f.ruleLabel}`);
+      });
+    }
+
+    if (needsProofFlags.length > 0) {
+      lines.push('');
+      lines.push(`2) ITEMS REQUIRING 3PL BACKUP / RATE AMENDMENT ($${s.needsProofTotal.toFixed(2)} across ${s.needsProofRows} line(s)):`);
+      needsProofFlags.slice(0, 4).forEach((f) => {
+        const ord = o.anonymize && f.orderId !== '—' ? maskId(f.orderId) : f.orderId;
+        lines.push(`• [${f.invoiceId} | ${f.date} | Order ${ord}] ${f.rawFee}: Billed $${f.invoiced.toFixed(2)} vs. Baseline $${f.expected.toFixed(2)} (Diff: +$${f.overcharge.toFixed(2)}) — ${f.ruleLabel}`);
+      });
+    }
 
     if (auditResult.renamedAlerts.length > 0) {
       lines.push('');
@@ -1101,14 +1223,7 @@
     }
 
     lines.push('');
-    lines.push('Top Discrepancy Examples (Complete itemized CSV attached):');
-    auditResult.flags.slice(0, 6).forEach((f) => {
-      const ord = o.anonymize && f.orderId !== '—' ? maskId(f.orderId) : f.orderId;
-      lines.push(`- [${f.invoiceId} | ${f.date} | Order ${ord}] ${f.rawFee}: Billed $${f.invoiced.toFixed(2)} vs. Expected $${f.expected.toFixed(2)} (Diff: +$${f.overcharge.toFixed(2)}) — ${f.ruleLabel}`);
-    });
-
-    lines.push('');
-    lines.push(`Please review the attached itemized audit export and confirm credit issuance of $${s.recoverableTotal.toFixed(2)} on our next statement (or provide signed rate-card documentation supporting any disputed items).`);
+    lines.push(`Please review the attached itemized audit export and confirm credit issuance of $${s.confirmedTotal.toFixed(2)} for confirmed claims on our next statement, along with rate-card/ASN backup for the ${s.needsProofRows} proof-requested line(s).`);
     lines.push('');
     lines.push('Best regards,');
     lines.push(o.brandName);
@@ -1120,7 +1235,7 @@
     const headers = [
       'Row', 'Invoice_ID', 'Date', 'Order_ID', 'Tracking', 'Warehouse',
       'Raw_Fee_Name', 'Normalized_Category', 'Qty', 'Invoiced_USD',
-      'Expected_USD', 'Overcharge_USD', 'Primary_Rule', 'Secondary_Flags', 'Severity', 'Evidence'
+      'Expected_USD', 'Overcharge_USD', 'Claim_Bucket', 'Primary_Rule', 'Secondary_Flags', 'Severity', 'Evidence'
     ];
     const esc = (v) => {
       const str = String(v === null || v === undefined ? '' : v);
@@ -1133,8 +1248,8 @@
       rows.push([
         f.rowNum, f.invoiceId, f.date, ord, trk, f.warehouse,
         f.rawFee, f.canonicalFee, f.qty, f.invoiced.toFixed(2),
-        f.expected.toFixed(2), f.overcharge.toFixed(2), f.ruleLabel,
-        (f.secondaryTags || []).join('; '), f.severity, f.evidence
+        f.expected.toFixed(2), f.overcharge.toFixed(2), f.bucketLabel || 'Confirmed Billing Claim',
+        f.ruleLabel, (f.secondaryTags || []).join('; '), f.severity, f.evidence
       ].map(esc).join(','));
     }
     return rows.join('\n');
@@ -1153,18 +1268,18 @@
     return Math.round((Number(n) + Number.EPSILON) * 10) / 10;
   }
 
-  // ---- 8. Realistic 3-Month DTC Brand Sample Datasets (Deterministic) ----
+  // ---- 8. Realistic 3-Month DTC Brand Sample Datasets (Deterministic, ~5.3% Realistic Overcharge + VTR Showcase) ----
   function buildShipBobSampleCSV() {
     const lines = [
-      'Invoice ID,Transaction Date,Order ID,Tracking Number,Fulfillment Center,Transaction Type,Quantity,Invoice Amount,Details'
+      'Invoice ID,Transaction Date,Order ID,Tracking Number,Carrier,Fulfillment Center,Transaction Type,Quantity,Invoice Amount,Details'
     ];
     const rows = [];
 
-    // Helper: realistic 3-month DTC brand (~45 orders/mo -> realistic ~$14-$17 CPO, ~12% overcharge rate)
+    // Realistic 3-month DTC brand (2026-10 to 2026-12): ~65 orders/mo, ~6.2% realistic recoverable variance, plus 3 silent VTR carrier switches
     const months = [
-      { inv: 'INV-2026-08', ym: '2026-08', pick: 2.50, extra: 0.45, fuelName: 'Fuel Adjustment', fuel: 0.95, shipBase: 8.90, storageRate: 15.00, orderCount: 45, spikeIndices: [], dupPickIdx: -1, dupShipIdx: -1, cardFee: 0, portalFee: 0, dupStorage: false, wroRate: 35.00 },
-      { inv: 'INV-2026-09', ym: '2026-09', pick: 2.75, extra: 0.50, fuelName: 'Fuel Adjustment', fuel: 1.15, shipBase: 9.60, storageRate: 17.00, orderCount: 48, spikeIndices: [6, 19, 34], dupPickIdx: 11, dupShipIdx: -1, cardFee: 38.40, portalFee: 0, dupStorage: false, wroRate: 35.00 },
-      { inv: 'INV-2026-10', ym: '2026-10', pick: 2.95, extra: 0.58, fuelName: 'Energy Recovery Fee', fuel: 1.65, shipBase: 10.30, storageRate: 18.00, orderCount: 52, spikeIndices: [4, 13, 22, 31, 40, 47], dupPickIdx: 18, dupShipIdx: 27, cardFee: 54.20, portalFee: 125.00, dupStorage: true, wroRate: 45.00 },
+      { inv: 'INV-2026-10', ym: '2026-10', pick: 2.50, extra: 0.45, fuelName: 'Fuel Adjustment', fuel: 0.95, shipBase: 8.95, storageRate: 15.00, orderCount: 64, spikeIndices: [], dupPickIdx: -1, dupShipIdx: -1, cardFee: 0, portalFee: 0, dupStorage: false, missingPldIdx: -1, vtrSwaps: {} },
+      { inv: 'INV-2026-11', ym: '2026-11', pick: 2.50, extra: 0.45, fuelName: 'Fuel Adjustment', fuel: 0.98, shipBase: 8.95, storageRate: 15.00, orderCount: 66, spikeIndices: [14, 41], dupPickIdx: 22, dupShipIdx: -1, cardFee: 0, portalFee: 0, dupStorage: false, missingPldIdx: -1, vtrSwaps: { 36: { carrier: 'UniUni', trkPrefix: 'UUS55A' } } },
+      { inv: 'INV-2026-12', ym: '2026-12', pick: 2.50, extra: 0.45, fuelName: 'Energy Recovery Fee', fuel: 1.45, shipBase: 9.00, storageRate: 15.00, orderCount: 68, spikeIndices: [9, 28, 49], dupPickIdx: -1, dupShipIdx: 31, cardFee: 36.40, portalFee: 65.00, dupStorage: true, missingPldIdx: 19, vtrSwaps: { 12: { carrier: 'SpeedX', trkPrefix: 'SPX99A' }, 44: { carrier: 'PiggyShip', trkPrefix: 'PG88AA' } } },
     ];
 
     let ordSeq = 10400;
@@ -1174,44 +1289,57 @@
         const day = String(Math.min(28, 1 + Math.floor((i / m.orderCount) * 27))).padStart(2, '0');
         const date = `${m.ym}-${day}`;
         const oid = `SH-${ordSeq}`;
-        const trk = `1Z999${String.fromCharCode(65 + mi)}A${ordSeq}`;
+        const swap = m.vtrSwaps[i] || null;
+        const carrier = swap ? swap.carrier : (i % 3 === 0 ? 'USPS Ground Advantage' : 'UPS Ground');
+        const trk = swap
+          ? `${swap.trkPrefix}${ordSeq}99`
+          : (i % 3 === 0 ? `9400111899223344${ordSeq}` : `1Z999${String.fromCharCode(65 + mi)}A101${ordSeq}`);
         const fc = i % 3 === 0 ? 'Dallas TX' : 'Chicago IL';
 
-        rows.push([m.inv, date, oid, trk, fc, 'Pick & Pack', 1, m.pick.toFixed(2), 'DTC Base Pick']);
+        // Subtle mid-Dec silent pick creep only on last 8 orders of Dec (+12% over $2.50)
+        const pickAmt = (mi === 2 && i >= m.orderCount - 8) ? 2.80 : m.pick;
+        rows.push([m.inv, date, oid, trk, carrier, fc, 'Pick & Pack', 1, pickAmt.toFixed(2), 'DTC Base Pick']);
         if (i === m.dupPickIdx) {
-          rows.push([m.inv, date, oid, trk, fc, 'Pick & Pack', 1, m.pick.toFixed(2), 'Duplicate pick line']);
+          rows.push([m.inv, date, oid, trk, carrier, fc, 'Pick & Pack', 1, pickAmt.toFixed(2), 'Duplicate pick line']);
         }
         if (i % 4 === 0) {
           const extraQty = (i % 8 === 0) ? 3 : 2;
-          rows.push([m.inv, date, oid, trk, fc, 'Additional Pick', extraQty, (extraQty * m.extra).toFixed(2), `${extraQty} extra SKUs`]);
+          rows.push([m.inv, date, oid, trk, carrier, fc, 'Additional Pick', extraQty, (extraQty * m.extra).toFixed(2), `${extraQty} extra SKUs`]);
         }
 
         const isSpike = m.spikeIndices.includes(i);
-        const shipAmt = isSpike ? (15.40 + (i % 4) * 1.15) : (m.shipBase + (i % 5) * 0.42);
-        rows.push([m.inv, date, oid, trk, fc, 'Shipping', 1, shipAmt.toFixed(2), isSpike ? 'Carrier markup / DIM spike' : 'UPS Ground / USPS']);
+        const shipAmt = isSpike ? (15.80 + (i % 3) * 1.10) : (m.shipBase + (i % 4) * 0.35);
+        rows.push([m.inv, date, oid, trk, carrier, fc, 'Shipping', 1, shipAmt.toFixed(2), isSpike ? 'Carrier DIM jump outlier' : carrier]);
 
-        // Valid split shipment in Month 1 (different tracking #, should NOT be flagged as duplicate!)
+        // Valid split shipment in Month 1 (different tracking #, should NOT be flagged as duplicate)
         if (mi === 0 && i === 10) {
-          rows.push([m.inv, date, oid, `${trk}B`, fc, 'Shipping', 1, '8.85', 'Split shipment parcel 2 of 2']);
+          rows.push([m.inv, date, oid, `${trk}B`, 'UPS Ground', fc, 'Shipping', 1, '8.85', 'Split shipment parcel 2 of 2']);
         }
         // True duplicate shipping rebill (same order + same tracking + same amount)
         if (i === m.dupShipIdx) {
-          rows.push([m.inv, date, oid, trk, fc, 'Shipping', 1, shipAmt.toFixed(2), 'Duplicate carrier rebill']);
+          rows.push([m.inv, date, oid, trk, carrier, fc, 'Shipping', 1, shipAmt.toFixed(2), 'Duplicate carrier rebill']);
         }
-        rows.push([m.inv, date, oid, trk, fc, m.fuelName, 1, m.fuel.toFixed(2), 'Carrier fuel/energy pass-through']);
+        // Dec 21 UPS WMS Missing PLD Penalty (100% 3PL fault)
+        if (i === m.missingPldIdx) {
+          rows.push([m.inv, date, oid, trk, 'UPS Ground', fc, 'Missing PLD Fee', 1, '5.10', 'UPS missing electronic PLD penalty']);
+        }
+        // Fuel / Renamed Energy Recovery Fee on every 3rd order
+        if (i % 3 === 0) {
+          rows.push([m.inv, date, oid, trk, carrier, fc, m.fuelName, 1, m.fuel.toFixed(2), 'Carrier fuel/energy pass-through']);
+        }
       }
 
       // Monthly warehouse charges
-      rows.push([m.inv, `${m.ym}-20`, '', '', 'Chicago IL', 'WRO Receiving', 4, (4 * m.wroRate).toFixed(2), '4 pallets inbound receiving']);
-      rows.push([m.inv, `${m.ym}-28`, '', '', 'Chicago IL', 'Bin Storage', 16, (16 * m.storageRate).toFixed(2), '16 active storage bins']);
+      rows.push([m.inv, `${m.ym}-20`, '', '', '', 'Chicago IL', 'WRO Receiving', 4, '140.00', '4 pallets inbound receiving']);
+      rows.push([m.inv, `${m.ym}-28`, '', '', '', 'Chicago IL', 'Bin Storage', 10, (10 * m.storageRate).toFixed(2), '10 active storage bins']);
       if (m.dupStorage) {
-        rows.push([m.inv, `${m.ym}-28`, '', '', 'Chicago IL', 'Bin Storage', 16, (16 * m.storageRate).toFixed(2), 'Month-end cutoff duplicate storage']);
+        rows.push([m.inv, `${m.ym}-28`, '', '', '', 'Chicago IL', 'Bin Storage', 10, (10 * m.storageRate).toFixed(2), 'Month-end cutoff duplicate storage']);
       }
       if (m.portalFee > 0) {
-        rows.push([m.inv, `${m.ym}-30`, '', '', 'Chicago IL', 'Technology Portal Fee', 1, m.portalFee.toFixed(2), 'Monthly software platform fee']);
+        rows.push([m.inv, `${m.ym}-30`, '', '', '', 'Chicago IL', 'Technology Portal Fee', 1, m.portalFee.toFixed(2), 'Uncontracted software platform fee']);
       }
       if (m.cardFee > 0) {
-        rows.push([m.inv, `${m.ym}-30`, '', '', 'Chicago IL', 'Credit Card Surcharge', 1, m.cardFee.toFixed(2), '3% payment surcharge']);
+        rows.push([m.inv, `${m.ym}-30`, '', '', '', 'Chicago IL', 'Credit Card Surcharge', 1, m.cardFee.toFixed(2), 'Avoidable 3% card surcharge']);
       }
     });
 
@@ -1258,6 +1386,7 @@
     parseCSV,
     detectColumns,
     classifyFee,
+    extractValidShopifyOrderIds,
     DEFAULT_RATE_CARD,
     runAudit,
     auditCarrierVTR,

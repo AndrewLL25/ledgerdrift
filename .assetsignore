@@ -3,6 +3,7 @@
 .nojekyll
 .assetsignore
 wrangler.jsonc
+worker.js
 README.md
 docs/
 scripts/

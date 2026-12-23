@@ -1,7 +1,16 @@
 {
   "name": "ledgerdrift",
-  "compatibility_date": "2026-11-30",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-23",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
   "assets": {
-    "directory": "."
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
   }
 }

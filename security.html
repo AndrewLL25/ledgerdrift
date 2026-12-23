@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Security &amp; Zero-Upload Verification (DevTools Network = 0 Proof) | UseLedgerDrift — 3PL Invoice Audit</title>
+  <meta name="description" content="Verify in 30 seconds that UseLedgerDrift transmits 0 bytes of your 3PL CSV/XLSX invoices, rate cards, or Shopify orders. Zero server uploads, zero ad scripts, NDA-safe for CFOs and e-commerce accounting firms." />
+  <link rel="canonical" href="https://useledgerdrift.com/security.html" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta property="og:title" content="Security &amp; Zero-Upload Proof | UseLedgerDrift — 3PL Invoice Audit" />
+  <meta property="og:image" content="https://useledgerdrift.com/og-card.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="/" class="brand"><span class="brand-mark">LD</span><span>UseLedgerDrift</span></a>
+      <nav class="topbar-nav">
+        <a href="/#pricing-section">Pricing</a>
+        <a href="/3pl-audit-for-ecommerce-bookkeepers.html">For Bookkeepers</a>
+        <a href="/2027-3pl-gri-surcharge-audit.html">2027 GRI</a>
+        <a href="/security.html">Security</a>
+      </nav>
+      <div class="topbar-actions">
+        <a href="/?demo=shipbob" class="btn btn-secondary btn-sm">Try 3-Mo Sample</a>
+        <a href="/" class="btn btn-primary btn-sm">Launch Auditor</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="seo-hero">
+      <span class="seo-kicker">SECURITY &amp; ZERO-UPLOAD ARCHITECTURE · VERIFY IT YOURSELF</span>
+      <h1>Zero Bytes Uploaded. Zero Ad Trackers. Verify It in Chrome DevTools in 30 Seconds.</h1>
+      <p class="hero-sub">
+        You should never have to trust a startup's "we delete files after 24 hours" promise — or load third-party display ad networks on the same page as confidential 3PL contracts and customer order lists. UseLedgerDrift runs 100% locally inside your browser.
+      </p>
+    </section>
+
+    <section class="card seo-card" style="margin-bottom:24px;">
+      <h2>How Your CFO or IT Team Can Verify Zero Upload in 3 Steps</h2>
+      <ol style="margin:12px 0 0;padding-left:20px;color:var(--ink-muted);font-size:14.5px;line-height:1.8;">
+        <li>Open <a href="/" style="color:var(--brand);font-weight:600;">https://useledgerdrift.com/</a> and press <strong>F12</strong> (or <code>Cmd+Option+I</code> on Mac), then select the <strong>Network</strong> tab and click the Clear icon (<code>🚫</code>).</li>
+        <li><strong>Optional ultimate test:</strong> Switch your laptop to <strong>Airplane Mode</strong> or toggle <em>Offline</em> inside Chrome DevTools.</li>
+        <li>Drop any 3PL billing CSV or Excel (<code>.xlsx</code>) file and optional Shopify Orders export into the dropzone, inspect findings, and export your CSV or CFO PDF. You will observe <strong>0 requests and 0 bytes transmitted</strong> during file parsing, auditing, and exporting.</li>
+      </ol>
+    </section>
+
+    <section class="seo-grid">
+      <article class="card seo-card">
+        <h2>1. Zero Third-Party Ad Networks or CDN Scripts</h2>
+        <p>Unlike ad-funded free tools that inject Google AdSense, Raptive, or Mediavine tracking scripts onto the same origin where you drop confidential financial spreadsheets, UseLedgerDrift serves 100% same-origin JavaScript (<code>engine.js</code>, <code>local-io.js</code>, <code>app.js</code>) with zero third-party ad tags or external CDNs.</p>
+      </article>
+      <article class="card seo-card">
+        <h2>2. License Verification Sends Zero Invoice Data</h2>
+        <p>When you activate a Local Pro or Agency License Key, the browser sends a single <code>POST /api/verify-license</code> request containing <strong>only</strong> your key string and a random browser ID. No filenames, column headers, dollar amounts, or order numbers are ever attached.</p>
+      </article>
+      <article class="card seo-card">
+        <h2>3. Local-Only Storage You Control</h2>
+        <p>Optional multi-client Rate Card profiles and your 30-day credit dispute ledger are stored exclusively in your browser's local storage (<code>localStorage</code>) on your own machine — never synced to a remote database. Clear browser site data at any time to wipe locally saved profiles instantly.</p>
+      </article>
+      <article class="card seo-card">
+        <h2>4. Built-In Order &amp; Tracking ID Masking</h2>
+        <p>Check <strong>Mask Order &amp; Tracking IDs</strong> before copying dispute emails or exporting CSV/PDF reports to automatically redact sensitive order references (e.g., <code>SH-10401 → SH****401</code>) for safe sharing across teams or external advisors.</p>
+      </article>
+    </section>
+
+    <div class="callout-warn">
+      <strong>Direct Security Contact for Accounting Firms &amp; Controllers:</strong> Need a short security architecture confirmation letter for client NDA files? Email founder Ethan directly at <a href="mailto:ethan@useledgerdrift.com" style="color:var(--brand);font-weight:700;">ethan@useledgerdrift.com</a>.
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>UseLedgerDrift — 3PL Invoice Audit · Contact: ethan@useledgerdrift.com</span>
+      <nav class="footer-links">
+        <a href="/">Live Auditor</a>
+        <a href="/3pl-audit-for-ecommerce-bookkeepers.html">Bookkeepers</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/terms.html">Terms</a>
+        <a href="/refund.html">Refund Policy</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

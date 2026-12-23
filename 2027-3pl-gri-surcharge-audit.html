@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 UPS, FedEx, Amazon Shipping &amp; USPS GRI 3PL Invoice Audit Guide (Buyer Side) | UseLedgerDrift</title>
+  <meta name="description" content="Buyer-side guide to auditing 2027 carrier GRI hikes on 3PL invoices: Dec 21 UPS 50 lb AHS &amp; 5 new penalties, Jan 4 FedEx +6.49% light parcels, Jan 5 Amazon Shipping 3 cu ft, and Jan 17 USPS 11% permanent fuel surcharge." />
+  <link rel="canonical" href="https://useledgerdrift.com/2027-3pl-gri-surcharge-audit.html" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://useledgerdrift.com/2027-3pl-gri-surcharge-audit.html" />
+  <meta property="og:title" content="2027 Carrier GRI 3PL Invoice Audit Guide (Buyer Side) | UseLedgerDrift" />
+  <meta property="og:description" content="Separate legitimate 2027 carrier GRI pass-throughs from 3PL silent markups, renamed surcharges, and warehouse WMS penalties — 100% browser-local." />
+  <meta property="og:image" content="https://useledgerdrift.com/og-card.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Why are 2027 3PL shipping bills jumping far more than the headline 5.9% GRI?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "While UPS, FedEx, and USPS advertise a 5.9% average General Rate Increase, 1–5 lb e-commerce parcels face +6.1% to +6.49% base hikes, UPS lowered its Additional Handling threshold and hiked 15 major surcharges by +8.2% to +15.4% on Dec 21, and USPS converts its temporary 8% surcharge into a permanent 11% fuel surcharge on Jan 17 — often compounded by 3PL percentage markups."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Which 2027 carrier penalties on my 3PL bill should I immediately dispute?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Dispute warehouse-caused compliance penalties such as UPS Missing PLD Fee, Payer Rebilling Fee, Non-Compliant Label Fee, Air/Ground Shipping Document Surcharges, and USPS $5 barcode/dimension fines. These stem from 3PL WMS label generation or data transmission errors — not merchant fault."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="/" class="brand"><span class="brand-mark">LD</span><span>UseLedgerDrift</span></a>
+      <nav class="topbar-nav">
+        <a href="/#pricing-section">Pricing</a>
+        <a href="/3pl-audit-for-ecommerce-bookkeepers.html">For Bookkeepers</a>
+        <a href="/security.html">Security</a>
+      </nav>
+      <div class="topbar-actions">
+        <a href="/?demo=shipbob" class="btn btn-secondary btn-sm">Run 3-Mo Sample</a>
+        <a href="/" class="btn btn-primary btn-sm">Audit Dec vs Jan CSV</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="seo-hero">
+      <span class="seo-kicker">BUYER-SIDE 2027 GRI SURVIVAL GUIDE · DEC 21 – JAN 17</span>
+      <h1>2027 UPS, FedEx, Amazon Shipping &amp; USPS GRI: How to Audit Your 3PL Invoices Without Overpaying</h1>
+      <p class="hero-sub">
+        Every logistics blog covering the 2027 General Rate Increases is written for <strong>3PL warehouses</strong> trying to protect margins. This guide is written strictly for <strong>e-commerce brands, CFOs, and bookkeepers</strong> — showing exactly which 2027 increases are legitimate carrier pass-throughs vs. silent 3PL markups, renamed surcharges, and 100%-disputable warehouse penalties.
+      </p>
+      <div class="seo-cta-row">
+        <a href="/" class="btn btn-primary">Compare Dec 2026 vs Jan 2027 CSV/XLSX (Zero Upload)</a>
+        <a href="/?demo=shipbob" class="btn btn-secondary">Inspect Live Renamed-Fee Demo</a>
+      </div>
+    </section>
+
+    <section class="card seo-card" style="margin-bottom:24px;">
+      <h2>The 4 Major 2027 Carrier Hike Dates Hitting Your 3PL Bills</h2>
+      <div class="table-wrap" style="margin-top:12px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Effective Date</th>
+              <th>Carrier</th>
+              <th>Headline vs. Real E-Commerce Impact</th>
+              <th>What to Audit on Your 3PL Bill</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono"><strong>2026-12-21</strong></td>
+              <td><strong>UPS</strong></td>
+              <td>5.9% headline; 15 surcharges up <strong>+8.2% to +15.4%</strong>; Additional Handling minimum billable weight jumps 40→<strong>50 lb</strong>; 5 new compliance/document fees (paper ASD/GSD eliminated Jan 4).</td>
+              <td>Check for <code>Missing PLD</code>, <code>Non-Compliant Label</code>, <code>Payer Rebilling</code>, and <code>Package Shield</code> auto-checked by 3PL WMS.</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>2027-01-04</strong></td>
+              <td><strong>FedEx</strong></td>
+              <td>5.9% headline; <strong>1–5 lb lightweight DTC parcels up ~6.49%</strong>; Residential Surcharge climbs to <strong>$7.35</strong>; Peak/Demand fees lingering post-holiday.</td>
+              <td>Verify holiday <code>Demand / Peak Surcharges</code> actually dropped off and check orders placed Dec 31–Jan 3 billed at Jan 4 rates.</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>2027-01-05</strong></td>
+              <td><strong>Amazon Shipping</strong></td>
+              <td>+6.10% avg across 1,050 weight/zone cells; DAS climbs to $4.70; <strong>Non-Standard Fee</strong> now triggers on <strong>any box &gt; 3 cu ft</strong>; weekly Sunday fuel tier narrowed to $0.10/gal steps.</td>
+              <td>Check sudden <code>Non-Standard Fee</code> ($11.65–$14.98) caused by 3PL picking oversized master cartons for lightweight SKUs.</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>2027-01-17</strong></td>
+              <td><strong>USPS</strong></td>
+              <td>+5.9% avg; temporary 8% transportation adjustment converts into a <strong>permanent 11% Fuel Surcharge</strong> + $5 barcode / $3 dimension non-compliance fines.</td>
+              <td>Watch for <strong>double-dipping</strong> (old temporary fuel line + new 11% fuel line billed together) and dispute $5 barcode fines caused by 3PL thermal printers.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="seo-grid">
+      <article class="card seo-card">
+        <h2>Legitimate Pass-Through vs. Silent 3PL Markup</h2>
+        <p>When carriers raise base rates by 6%, some 3PLs apply a blanket +10%–15% table lift across Pick &amp; Pack or apply their own percentage markup on top of the new carrier surcharges. Drop your November/December and January CSV/XLSX exports together into UseLedgerDrift to measure true unit-rate drift across every normalized fee family.</p>
+      </article>
+      <article class="card seo-card">
+        <h2>Renamed Surcharges Break Excel VLOOKUPs</h2>
+        <p>Between December and January, 3PL portals frequently relabel <code>Fuel Adjustment</code> as <code>Energy Recovery Fee</code> or <code>Outsourced Fuel Surcharge</code>, or change <code>Peak Season Surcharge</code> into <code>Origin Demand Fee</code>. UseLedgerDrift normalizes <strong>169 surcharge aliases</strong> automatically so renamed hikes cannot hide.</p>
+      </article>
+      <article class="card seo-card">
+        <h2>100% Win-Rate Disputes: Warehouse WMS Penalties</h2>
+        <p>Under standard 3PL MSAs, fees caused by the warehouse's own shipping software or label printers — including <code>Missing PLD Fee</code>, <code>Non-Compliant Label Fee</code>, <code>Payer Rebilling</code>, and USPS $5 barcode fines — belong to the 3PL, not your brand. UseLedgerDrift flags them directly in <strong>Bucket 1 (Confirmed Claims)</strong>.</p>
+      </article>
+      <article class="card seo-card">
+        <h2>Watch for Silent Carrier Downgrades After Jan Hikes</h2>
+        <p>To absorb 2027 UPS/USPS hikes, some 3PLs quietly reroute Amazon FBM orders onto regional non-integrated couriers like <strong>UniUni, GOFO, SpeedX, or PiggyShip</strong> — risking Amazon VTR suspension below 95%. UseLedgerDrift checks every shipment automatically.</p>
+      </article>
+    </section>
+
+    <section class="lead-magnet-card">
+      <div>
+        <h2>Get the Free 2027 3PL Surcharge &amp; Renamed-Fee Cheat Sheet</h2>
+        <p>Drop your work email and we'll send our 1-page CFO reference listing 2027 carrier effective dates, warehouse-fault dispute phrases, and the top renamed fee pairs to check on your January 3PL statement.</p>
+      </div>
+      <form class="waitlist-form" id="gri-lead-form">
+        <input type="email" id="gri-email" required placeholder="Work email (e.g. ops@yourbrand.com)" />
+        <input type="text" id="gri-3pl" placeholder="Current 3PL (optional, e.g. ShipBob, ShipMonk)" />
+        <button type="submit" class="btn btn-accent">Send 2027 GRI Cheat Sheet</button>
+        <div id="gri-msg" style="font-size:12.5px;color:#a7e3d0;min-height:18px;"></div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>UseLedgerDrift — 3PL Invoice Audit · Contact: ethan@useledgerdrift.com</span>
+      <nav class="footer-links">
+        <a href="/">Live Auditor</a>
+        <a href="/amazon-fbm-vtr-carrier-switch-checker.html">Amazon FBM VTR</a>
+        <a href="/ups-missing-pld-payer-rebilling-3pl-dispute.html">UPS Missing PLD</a>
+        <a href="/shipbob-audit.html">ShipBob Audit</a>
+        <a href="/3pl-audit-for-ecommerce-bookkeepers.html">Bookkeepers</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const f = document.getElementById('gri-lead-form');
+      if (!f) return;
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const btn = f.querySelector('button[type="submit"]');
+        const msg = document.getElementById('gri-msg');
+        btn.disabled = true;
+        btn.textContent = 'Sending...';
+        fetch('https://formspree.io/f/moedbggo', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            submission_type: 'seo_lead_magnet_2027_gri',
+            _subject: '[UseLedgerDrift] 2027 GRI Cheat Sheet Request',
+            email: document.getElementById('gri-email').value.trim(),
+            provider: document.getElementById('gri-3pl').value.trim() || 'Not specified',
+            source_page: '/2027-3pl-gri-surcharge-audit.html',
+          }),
+        })
+          .then((r) => {
+            if (!r.ok) throw new Error();
+            msg.textContent = 'Sent! Check your inbox — meanwhile you can run your Dec vs Jan CSV locally above.';
+            btn.textContent = 'Requested ✓';
+            f.reset();
+          })
+          .catch(() => {
+            msg.textContent = 'Network error — email ethan@useledgerdrift.com for the sheet.';
+            btn.disabled = false;
+            btn.textContent = 'Send 2027 GRI Cheat Sheet';
+          });
+      });
+    })();
+  </script>
+</body>
+</html>

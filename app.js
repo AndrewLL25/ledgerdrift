@@ -2,9 +2,27 @@
   'use strict';
 
   const E = window.ThreePLAuditEngine;
+  const IO = window.LedgerDriftLocalIO;
 
-  // Live Formspree endpoint for Founding Waitlist & Anonymized 3PL Header Submissions
+  // Live Formspree endpoint for Anonymized 3PL Header Requests & Invoice Key Requests (NEVER sends raw invoice rows)
   const FORMSPREE_ENDPOINT = 'https://formspree.io/f/moedbggo';
+
+  // Plug in Creem.io / Paddle / Stripe Payment Links here once your payment entity is active.
+  // While empty, the modal automatically runs in "Instant Invoice & Founder Key Request" mode (zero dead links).
+  const PRO_CONFIG = {
+    checkoutUrls: {
+      pro30: '',   // e.g. 'https://www.creem.io/payment/prod_...'
+      pro365: '',  // e.g. 'https://www.creem.io/payment/prod_...'
+      agency: '',  // e.g. 'https://www.creem.io/payment/prod_...'
+    },
+    freeVisibleExceptionRows: 3,
+    freeVisibleVtrRows: 2,
+  };
+
+  const LS_PRO_KEY = 'useledgerdrift_pro_token_v1';
+  const LS_PROFILES_KEY = 'useledgerdrift_client_profiles_v1';
+  const LS_LEDGER_KEY = 'useledgerdrift_credit_ledger_v1';
+  const LS_INSTANCE_KEY = 'useledgerdrift_browser_instance_v1';
 
   const state = {
     headers: [],
@@ -17,9 +35,12 @@
     shopifyFileLabel: '',
     audit: null,
     activeRule: 'ALL',
+    activeBucket: 'ALL',
     searchQuery: '',
     anonymize: false,
     showAllRows: false,
+    isSample: false,
+    proToken: null,
   };
 
   const $ = (id) => document.getElementById(id);
@@ -41,26 +62,98 @@
     return s.slice(0, 2) + '****' + s.slice(-3);
   }
 
-  // ---- File Loading (supports 1 or multiple monthly CSVs dropped together) ----
-  function loadCSVTexts(filesData) {
+  // ---- Local Pro Token & Browser Instance Helpers ----
+  function getBrowserInstanceId() {
+    try {
+      let id = localStorage.getItem(LS_INSTANCE_KEY);
+      if (!id) {
+        id = 'ld-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+        localStorage.setItem(LS_INSTANCE_KEY, id);
+      }
+      return id;
+    } catch {
+      return 'ld-ephemeral';
+    }
+  }
+
+  function loadProToken() {
+    try {
+      const raw = localStorage.getItem(LS_PRO_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.expiresAt && Date.parse(parsed.expiresAt) > Date.now()) {
+        return parsed;
+      }
+      localStorage.removeItem(LS_PRO_KEY);
+    } catch {
+      return null;
+    }
+    return null;
+  }
+
+  function saveProToken(tok) {
+    state.proToken = tok;
+    try {
+      localStorage.setItem(LS_PRO_KEY, JSON.stringify(tok));
+    } catch {
+      // ignore storage quota error
+    }
+    syncProHeaderUI();
+  }
+
+  function isProUnlocked() {
+    if (state.isSample) return true;
+    return !!(state.proToken && state.proToken.expiresAt && Date.parse(state.proToken.expiresAt) > Date.now());
+  }
+
+  function syncProHeaderUI() {
+    const active = !!(state.proToken && Date.parse(state.proToken.expiresAt) > Date.now());
+    const pill = $('pro-status-pill');
+    const keyBtn = $('btn-open-key-modal');
+    if (pill) {
+      pill.classList.toggle('hidden', !active);
+      if (active) {
+        const tierLabel = state.proToken.tier === 'agency' ? 'Agency Pro ✓' : 'Local Pro ✓';
+        pill.textContent = `${tierLabel} (${String(state.proToken.expiresAt).slice(0, 10)})`;
+      }
+    }
+    if (keyBtn) {
+      keyBtn.classList.toggle('hidden', active);
+    }
+  }
+
+  // ---- File Loading (Supports 1–6 CSV or Excel .xlsx files dropped together — 100% Local) ----
+  async function parseUploadedFile(file) {
+    if (/\.xlsx$/i.test(file.name)) {
+      const buf = await file.arrayBuffer();
+      const parsed = await IO.parseXLSXArrayBuffer(buf);
+      return { name: file.name, parsed };
+    }
+    const text = await file.text();
+    return { name: file.name, parsed: E.parseCSV(text) };
+  }
+
+  function loadParsedFiles(filesData, opts) {
+    const o = Object.assign({ isSample: false }, opts);
     let mergedHeaders = [];
     let mergedRows = [];
     let rowOffset = 1;
 
     filesData.forEach((f, idx) => {
-      const parsed = E.parseCSV(f.text);
-      if (parsed.headers.length === 0 || parsed.rows.length === 0) return;
+      const parsed = f.parsed || E.parseCSV(f.text || '');
+      if (!parsed || parsed.headers.length === 0 || parsed.rows.length === 0) return;
       if (idx === 0) {
         mergedHeaders = parsed.headers;
       }
       parsed.rows.forEach((r) => {
-        r.__rowNum = ++rowOffset;
-        mergedRows.push(r);
+        const clone = Object.assign({}, r);
+        clone.__rowNum = ++rowOffset;
+        mergedRows.push(clone);
       });
     });
 
     if (mergedRows.length === 0) {
-      alert('No valid data rows found. Please upload a CSV file with a header row and at least one billing line.');
+      alert('No valid billing rows found. Please upload a .csv or .xlsx billing export with a header row and at least one charge line.');
       return;
     }
 
@@ -71,8 +164,10 @@
     state.preset = detected.preset;
     state.colMap = detected.mapping;
     state.activeRule = 'ALL';
+    state.activeBucket = 'ALL';
     state.searchQuery = '';
     state.showAllRows = false;
+    state.isSample = !!o.isSample;
 
     renderColumnMapper();
     syncRateCardInputs();
@@ -90,54 +185,50 @@
     $('results-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  function handleFileInput(fileList) {
-    const files = Array.from(fileList || []).filter((f) => /\.csv$/i.test(f.name) || f.type.includes('csv') || f.type === 'text/plain');
+  async function handleFileInput(fileList) {
+    const files = Array.from(fileList || []).filter(
+      (f) => /\.(csv|xlsx)$/i.test(f.name) || f.type.includes('csv') || f.type === 'text/plain' || f.type.includes('spreadsheet')
+    );
     if (files.length === 0) {
-      alert('Please upload one or more .csv billing export files (export as CSV from Excel, ShipBob, or ShipMonk).');
+      alert('Please upload one or more .csv or .xlsx billing export files from your 3PL.');
       return;
     }
-    Promise.all(
-      files.map(
-        (file) =>
-          new Promise((resolve) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve({ name: file.name, text: String(reader.result || '') });
-            reader.readAsText(file);
-          })
-      )
-    ).then(loadCSVTexts);
+    try {
+      const parsedFiles = await Promise.all(files.map(parseUploadedFile));
+      loadParsedFiles(parsedFiles, { isSample: false });
+    } catch (err) {
+      alert('Could not parse file: ' + (err && err.message ? err.message : 'Please ensure it is a valid .csv or .xlsx export.'));
+    }
   }
 
-  function handleShopifyFile(fileList) {
+  async function handleShopifyFile(fileList) {
     const file = fileList && fileList[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const parsed = E.parseCSV(String(reader.result || ''));
-      const orderCol = parsed.headers.find((h) => /^name$/i.test(h) || /order\s*(id|#|no|num|name)/i.test(h));
-      if (!orderCol) {
-        alert('Could not find an Order Name / Order ID column in the Shopify CSV.');
+    try {
+      const res = await parseUploadedFile(file);
+      const extracted = E.extractValidShopifyOrderIds(res.parsed);
+      if (extracted.error) {
+        alert(extracted.error);
         return;
       }
-      const set = new Set();
-      parsed.rows.forEach((r) => {
-        const raw = String(r[orderCol] || '').trim().replace(/^#/, '').toLowerCase();
-        if (raw) set.add(raw);
-      });
-      state.shopifyOrderIds = set;
-      state.shopifyFileLabel = `${file.name} (${set.size} orders)`;
-      $('shopify-status').textContent = `Matched against ${state.shopifyFileLabel}`;
+      state.shopifyOrderIds = extracted.validIds;
+      const excluded = extracted.excludedCancelled + extracted.excludedRefunded + extracted.excludedUnfulfilled;
+      state.shopifyFileLabel = `${file.name} (${extracted.validIds.size} fulfilled orders${excluded > 0 ? `, excluded ${excluded} cancelled/refunded/unfulfilled` : ''})`;
+      $('shopify-status').textContent = `Matched ${state.shopifyFileLabel}`;
       if (state.rows.length > 0) recomputeAndRender();
-    };
-    reader.readAsText(file);
+    } catch (err) {
+      alert('Could not parse Shopify export: ' + (err && err.message ? err.message : 'Please upload a valid CSV or XLSX export.'));
+    }
   }
 
-  // ---- Config Panels ----
+  // ---- Config Panels & Local Multi-Client Profiles ----
   function syncRateCardInputs() {
     $('rc-basePick').value = state.rateCard.basePick;
     $('rc-extraPick').value = state.rateCard.extraPick;
     $('rc-storageRate').value = state.rateCard.storageRate;
     $('rc-receivingRate').value = state.rateCard.receivingRate;
+    $('rc-returnRate').value = state.rateCard.returnRate;
+    $('rc-packagingRate').value = state.rateCard.packagingRate;
     $('rc-shippingCap').value = state.rateCard.shippingCap;
     $('rc-fuelCap').value = state.rateCard.fuelCap;
     $('rc-driftPct').value = state.rateCard.driftTolerancePct;
@@ -151,14 +242,32 @@
       extraPick: parseFloat($('rc-extraPick').value) || 0,
       storageRate: parseFloat($('rc-storageRate').value) || 0,
       receivingRate: parseFloat($('rc-receivingRate').value) || 0,
-      returnRate: E.DEFAULT_RATE_CARD.returnRate,
-      packagingRate: E.DEFAULT_RATE_CARD.packagingRate,
+      returnRate: parseFloat($('rc-returnRate').value) || 0,
+      packagingRate: parseFloat($('rc-packagingRate').value) || 0,
       shippingCap: parseFloat($('rc-shippingCap').value) || 0,
       fuelCap: parseFloat($('rc-fuelCap').value) || 0,
       driftTolerancePct: parseFloat($('rc-driftPct').value) || 5,
       allowCardSurcharge: $('rc-allowCard').checked,
       allowAdminFees: $('rc-allowAdmin').checked,
     };
+  }
+
+  function loadSavedProfiles() {
+    try {
+      return JSON.parse(localStorage.getItem(LS_PROFILES_KEY) || '{}') || {};
+    } catch {
+      return {};
+    }
+  }
+
+  function renderProfileSelect(selectedName) {
+    const sel = $('profile-select');
+    if (!sel) return;
+    const profiles = loadSavedProfiles();
+    const names = Object.keys(profiles).sort();
+    sel.innerHTML = ['<option value="">— Default Rate Card —</option>']
+      .concat(names.map((n) => `<option value="${escHtml(n)}" ${n === selectedName ? 'selected' : ''}>${escHtml(n)}</option>`))
+      .join('');
   }
 
   const MAP_FIELDS = [
@@ -174,7 +283,8 @@
   ];
 
   function renderColumnMapper() {
-    $('detected-preset').textContent = `${state.preset} · ${state.fileLabel}`;
+    const modeTag = state.isSample ? ' · Demo Mode (Full Exports Unlocked)' : '';
+    $('detected-preset').textContent = `${state.preset} · ${state.fileLabel}${modeTag}`;
     const grid = $('col-map-grid');
     grid.innerHTML = MAP_FIELDS.map((f) => {
       const opts = ['<option value="">— Not mapped —</option>']
@@ -202,6 +312,7 @@
       $('col-map-details').open = true;
     }
     renderKPIs();
+    renderDualBucketCards();
     renderRenamedBanner();
     renderMonthlyChart();
     renderRuleBars();
@@ -210,7 +321,8 @@
     renderFilterPills();
     renderExceptionTable();
     renderDisputeEmail();
-    renderWaitlistHeadline();
+    prefillCreditLedgerForm();
+    renderCreditLedgerTable();
     renderSchemaPreview();
   }
 
@@ -233,6 +345,16 @@
 
     $('kpi-flagged').textContent = s.flaggedRows.toLocaleString();
     $('kpi-flagged-sub').textContent = `${s.flaggedRowPct}% of billed lines need review`;
+  }
+
+  function renderDualBucketCards() {
+    const s = state.audit.summary;
+    $('bucket-confirmed-amt').textContent = fmtUSD(s.confirmedTotal);
+    $('bucket-confirmed-sub').textContent = `${s.confirmedRows} credit-ready line(s) · Click to filter`;
+    $('bucket-proof-amt').textContent = fmtUSD(s.needsProofTotal);
+    $('bucket-proof-sub').textContent = `${s.needsProofRows} backup-needed line(s) · Click to filter`;
+    $('bucket-card-confirmed').classList.toggle('active-bucket', state.activeBucket === 'confirmed');
+    $('bucket-card-proof').classList.toggle('active-bucket', state.activeBucket === 'needs_proof');
   }
 
   function renderRenamedBanner() {
@@ -270,8 +392,7 @@
     const colW = plotW / series.length;
     const barW = Math.min(56, colW * 0.44);
 
-    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Monthly 3PL spend and flagged overcharges">`;
-    // Horizontal gridlines
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Monthly 3PL spend and flagged variance">`;
     for (let t = 0; t <= 4; t++) {
       const y = padT + plotH - (t / 4) * plotH;
       const val = (maxSpend * t) / 4;
@@ -288,15 +409,11 @@
       const yTotal = padT + plotH - totalH;
       const yFlag = padT + plotH - flagH;
 
-      // Clean spend bar (bottom)
       svg += `<rect x="${cx - barW / 2}" y="${yTotal}" width="${barW}" height="${cleanH}" rx="4" fill="#155e4b" opacity="0.82"/>`;
-      // Flagged overcharge stacked on top (or bottom highlighted crimson)
       if (flagH > 0) {
         svg += `<rect x="${cx - barW / 2}" y="${yFlag}" width="${barW}" height="${flagH}" rx="3" fill="#b42c22"/>`;
       }
-      // Value label on top
       svg += `<text x="${cx}" y="${yTotal - 6}" text-anchor="middle" fill="#14231b" font-size="11" font-weight="600" font-family="ui-monospace, monospace">${fmtUSD(d.spend)}</text>`;
-      // Month + CPO label below
       svg += `<text x="${cx}" y="${H - 22}" text-anchor="middle" fill="#14231b" font-size="12" font-weight="600">${escHtml(d.month)}</text>`;
       if (d.cpo > 0) {
         svg += `<text x="${cx}" y="${H - 7}" text-anchor="middle" fill="#56635c" font-size="11" font-family="ui-monospace, monospace">CPO ${fmtUSD(d.cpo)}</text>`;
@@ -305,8 +422,8 @@
 
     svg += '</svg>';
     svg += `<div style="display:flex;gap:16px;font-size:12px;color:#56635c;margin-top:6px;">
-      <span><span style="display:inline-block;width:10px;height:10px;background:#155e4b;opacity:0.82;border-radius:2px;margin-right:5px;"></span>Expected / Clean Spend</span>
-      <span><span style="display:inline-block;width:10px;height:10px;background:#b42c22;border-radius:2px;margin-right:5px;"></span>Flagged Overcharges</span>
+      <span><span style="display:inline-block;width:10px;height:10px;background:#155e4b;opacity:0.82;border-radius:2px;margin-right:5px;"></span>Clean Spend</span>
+      <span><span style="display:inline-block;width:10px;height:10px;background:#b42c22;border-radius:2px;margin-right:5px;"></span>Flagged Variance</span>
     </div>`;
     el.innerHTML = svg;
   }
@@ -316,7 +433,7 @@
     const total = Math.max(state.audit.summary.recoverableTotal, 1);
     const el = $('rule-bars');
     if (buckets.length === 0) {
-      el.innerHTML = '<p class="panel-sub">Zero overcharges flagged under your current rate card.</p>';
+      el.innerHTML = '<p class="panel-sub">Zero variances flagged under your current rate card.</p>';
       return;
     }
     el.innerHTML = buckets
@@ -383,6 +500,7 @@
   function getFilteredFlags() {
     const q = state.searchQuery.trim().toLowerCase();
     return state.audit.flags.filter((f) => {
+      if (state.activeBucket !== 'ALL' && f.bucket !== state.activeBucket) return false;
       if (state.activeRule !== 'ALL' && f.ruleCode !== state.activeRule) return false;
       if (!q) return true;
       return (
@@ -397,20 +515,32 @@
 
   function renderExceptionTable() {
     const filtered = getFilteredFlags();
-    const limit = state.showAllRows ? filtered.length : Math.min(filtered.length, 60);
+    const unlocked = isProUnlocked();
+    const gateBanner = $('pro-gate-banner');
+
+    let limit;
+    if (!unlocked) {
+      limit = Math.min(filtered.length, PRO_CONFIG.freeVisibleExceptionRows);
+    } else {
+      limit = state.showAllRows ? filtered.length : Math.min(filtered.length, 60);
+    }
     const slice = filtered.slice(0, limit);
 
     const tbody = $('exception-tbody');
     if (slice.length === 0) {
       tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--ink-soft);padding:24px;">No matching exceptions found.</td></tr>';
       $('table-footer-note').innerHTML = '';
+      if (gateBanner) gateBanner.classList.add('hidden');
       return;
     }
 
     tbody.innerHTML = slice
       .map((f) => {
         const ord = state.anonymize ? maskId(f.orderId) : f.orderId;
-        const sevCls = f.severity === 'high' ? 'badge-high' : 'badge-med';
+        const bucketBadge =
+          f.bucket === 'confirmed'
+            ? '<span class="badge badge-high">Confirmed Claim</span>'
+            : '<span class="badge badge-med">Needs 3PL Proof</span>';
         const sec = (f.secondaryTags || []).map((t) => `<span class="badge badge-tag">${escHtml(t)}</span>`).join('');
         return `<tr>
           <td class="mono">${f.rowNum}</td>
@@ -420,39 +550,52 @@
           <td class="num mono">${fmtUSD(f.invoiced)}</td>
           <td class="num mono">${fmtUSD(f.expected)}</td>
           <td class="num mono" style="color:var(--danger);font-weight:700;">+${fmtUSD(f.overcharge)}</td>
-          <td><span class="badge ${sevCls}">${escHtml(f.ruleLabel)}</span>${sec}<div class="evidence-text">${escHtml(f.evidence)}</div></td>
+          <td>${bucketBadge} <span class="badge badge-tag">${escHtml(f.ruleLabel)}</span>${sec}<div class="evidence-text">${escHtml(f.evidence)}</div></td>
         </tr>`;
       })
       .join('');
 
     const foot = $('table-footer-note');
-    if (filtered.length > limit) {
-      foot.innerHTML = `Showing ${limit} of ${filtered.length} flagged rows. <button type="button" class="btn btn-ghost btn-sm" id="btn-show-all">Show all ${filtered.length} rows</button>`;
-      $('btn-show-all').addEventListener('click', () => {
-        state.showAllRows = true;
-        renderExceptionTable();
-      });
+    if (!unlocked && filtered.length > limit) {
+      const hiddenRows = filtered.length - limit;
+      const hiddenAmt = filtered.slice(limit).reduce((sum, x) => sum + x.overcharge, 0);
+      if (gateBanner) {
+        gateBanner.classList.remove('hidden');
+        $('pro-gate-title').textContent = `Showing Top ${limit} of ${filtered.length} Exceptions Free (+${fmtUSD(hiddenAmt)} in ${hiddenRows} Additional Flagged Rows)`;
+      }
+      foot.textContent = `Free Diagnostic shows top ${limit} rows. Unlock Local Pro ($39 one-time, 30-day unlimited) to export all ${filtered.length} rows, CFO PDF, and complete dispute letters.`;
     } else {
-      foot.textContent = `Showing all ${filtered.length} flagged row(s).`;
+      if (gateBanner) gateBanner.classList.add('hidden');
+      if (filtered.length > limit) {
+        foot.innerHTML = `Showing ${limit} of ${filtered.length} flagged rows. <button type="button" class="btn btn-ghost btn-sm" id="btn-show-all">Show all ${filtered.length} rows</button>`;
+        $('btn-show-all').addEventListener('click', () => {
+          state.showAllRows = true;
+          renderExceptionTable();
+        });
+      } else {
+        foot.textContent = `Showing all ${filtered.length} flagged row(s)${state.isSample ? ' (Demo Mode — all exports unlocked)' : ''}.`;
+      }
     }
   }
 
   function renderDisputeEmail() {
     const providerName = ($('email-provider').value || '').trim() || '3PL Account Team';
     const brandName = ($('email-brand').value || '').trim() || '[Your Brand Name]';
-    $('dispute-email-text').value = E.generateDisputeEmail(state.audit, {
+    const full = E.generateDisputeEmail(state.audit, {
       providerName,
       brandName,
       anonymize: state.anonymize,
     });
-  }
-
-  function renderWaitlistHeadline() {
-    const rec = state.audit.summary.recoverableTotal;
-    $('waitlist-headline').textContent =
-      rec > 0
-        ? `Found ${fmtUSD(rec)} in potential 3PL leaks — automate this every month?`
-        : 'Want automated monthly 3PL + PDF contract audits?';
+    if (isProUnlocked()) {
+      $('dispute-email-text').value = full;
+      $('btn-copy-email').textContent = 'Copy Full Email';
+    } else {
+      const previewLines = full.split('\n').slice(0, 11);
+      previewLines.push('');
+      previewLines.push('--- [Unlock Local Pro ($39 one-time, 30-day pass) to copy complete itemized dispute email & 17-col CSV attachment] ---');
+      $('dispute-email-text').value = previewLines.join('\n');
+      $('btn-copy-email').textContent = 'Unlock Full Email ($39)';
+    }
   }
 
   function renderVTRPanel() {
@@ -471,6 +614,7 @@
     const tableWrap = $('vtr-risk-wrap');
     const tbody = $('vtr-risk-tbody');
     const copyBtn = $('btn-copy-vtr');
+    const unlocked = isProUnlocked();
 
     if (vtr.status === 'critical') {
       badge.textContent = `AT RISK · ${vtr.vtrPct}% VTR (< 95% Amazon FBM Limit)`;
@@ -498,9 +642,13 @@
       tbody.innerHTML = '';
     } else {
       tableWrap.classList.remove('hidden');
-      if (copyBtn) copyBtn.classList.remove('hidden');
+      if (copyBtn) {
+        copyBtn.classList.remove('hidden');
+        copyBtn.textContent = unlocked ? 'Copy Carrier-Switch Notice' : 'Unlock VTR Notice ($39)';
+      }
+      const maxRows = unlocked ? 50 : PRO_CONFIG.freeVisibleVtrRows;
       tbody.innerHTML = vtr.riskRows
-        .slice(0, 50)
+        .slice(0, maxRows)
         .map((r) => {
           const ord = state.anonymize ? maskId(r.orderId) : r.orderId;
           const trk = state.anonymize && r.tracking !== '—' ? maskId(r.tracking) : r.tracking;
@@ -517,12 +665,154 @@
     }
   }
 
+  // ---- Local 30-Day Dispute Countdown & Promised Credit Ledger ----
+  function loadCreditLedger() {
+    try {
+      return JSON.parse(localStorage.getItem(LS_LEDGER_KEY) || '[]') || [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveCreditLedger(items) {
+    try {
+      localStorage.setItem(LS_LEDGER_KEY, JSON.stringify(items));
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  function prefillCreditLedgerForm() {
+    if (!state.audit || !state.audit.flags.length) return;
+    const latestFlag = state.audit.flags[0];
+    if ($('cl-invoice') && !$('cl-invoice').value) $('cl-invoice').value = latestFlag.invoiceId || '';
+    if ($('cl-date') && !$('cl-date').value) {
+      $('cl-date').value = /^\d{4}-\d{2}-\d{2}/.test(latestFlag.date) ? latestFlag.date.slice(0, 10) : new Date().toISOString().slice(0, 10);
+    }
+    if ($('cl-amount')) $('cl-amount').value = state.audit.summary.confirmedTotal.toFixed(2);
+  }
+
+  function renderCreditLedgerTable() {
+    const tbody = $('credit-ledger-tbody');
+    if (!tbody) return;
+    const items = loadCreditLedger();
+    if (items.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--ink-soft);padding:16px;">No claims logged yet. Log an invoice above to track your 30-day dispute deadline &amp; promised credits locally.</td></tr>';
+      return;
+    }
+    const nowMs = Date.now();
+    tbody.innerHTML = items
+      .map((item, idx) => {
+        const invMs = Date.parse(item.invoiceDate + 'T00:00:00Z');
+        const daysLeft = isFinite(invMs) ? Math.ceil((invMs + 30 * 86400 * 1000 - nowMs) / 86400000) : null;
+        let windowBadge = '—';
+        if (daysLeft !== null) {
+          if (item.status === 'Credited') {
+            windowBadge = '<span class="badge days-pill-ok">Recovered ✓</span>';
+          } else if (daysLeft < 0) {
+            windowBadge = `<span class="badge days-pill-urgent">Expired (${Math.abs(daysLeft)}d ago)</span>`;
+          } else if (daysLeft <= 10) {
+            windowBadge = `<span class="badge days-pill-urgent">${daysLeft}d left</span>`;
+          } else {
+            windowBadge = `<span class="badge days-pill-ok">${daysLeft}d left</span>`;
+          }
+        }
+        return `<tr>
+          <td><strong class="mono">${escHtml(item.invoice)}</strong><div class="panel-sub">${escHtml(item.invoiceDate)}</div></td>
+          <td>${windowBadge}</td>
+          <td class="num mono" style="font-weight:700;">${fmtUSD(item.amount)}</td>
+          <td>
+            <select data-ledger-status="${idx}" style="font-size:12px;padding:3px 6px;border:1px solid var(--border-strong);border-radius:4px;">
+              <option value="Open" ${item.status === 'Open' ? 'selected' : ''}>Open</option>
+              <option value="Promised" ${item.status === 'Promised' ? 'selected' : ''}>Promised</option>
+              <option value="Credited" ${item.status === 'Credited' ? 'selected' : ''}>Credited</option>
+            </select>
+          </td>
+          <td><button type="button" class="btn btn-ghost btn-sm" data-ledger-del="${idx}" style="padding:2px 6px;">✕</button></td>
+        </tr>`;
+      })
+      .join('');
+
+    tbody.querySelectorAll('[data-ledger-status]').forEach((sel) => {
+      sel.addEventListener('change', () => {
+        const list = loadCreditLedger();
+        const i = parseInt(sel.dataset.ledgerStatus, 10);
+        if (list[i]) {
+          list[i].status = sel.value;
+          saveCreditLedger(list);
+          renderCreditLedgerTable();
+        }
+      });
+    });
+    tbody.querySelectorAll('[data-ledger-del]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const list = loadCreditLedger();
+        list.splice(parseInt(btn.dataset.ledgerDel, 10), 1);
+        saveCreditLedger(list);
+        renderCreditLedgerTable();
+      });
+    });
+  }
+
+  // ---- Pro Unlock Modal Logic ----
+  function openProModal(tab, planKey) {
+    const modal = $('pro-modal');
+    if (!modal) return;
+    modal.classList.remove('hidden');
+    switchModalTab(tab || 'buy');
+    if (planKey && $('pro-plan-select')) {
+      $('pro-plan-select').value = planKey;
+    }
+    syncCheckoutButton();
+  }
+
+  function closeProModal() {
+    const modal = $('pro-modal');
+    if (modal) modal.classList.add('hidden');
+  }
+
+  function switchModalTab(tab) {
+    const isBuy = tab === 'buy';
+    $('tab-get-pro').classList.toggle('active', isBuy);
+    $('tab-activate-key').classList.toggle('active', !isBuy);
+    $('modal-panel-buy').classList.toggle('hidden', !isBuy);
+    $('modal-panel-activate').classList.toggle('hidden', isBuy);
+  }
+
+  function syncCheckoutButton() {
+    const plan = ($('pro-plan-select') && $('pro-plan-select').value) || 'pro30';
+    const url = PRO_CONFIG.checkoutUrls[plan];
+    const btn = $('btn-pro-submit');
+    if (!btn) return;
+    if (url) {
+      btn.textContent = 'Continue to Secure Checkout →';
+    } else {
+      const labels = {
+        pro30: 'Request Instant $39 Invoice & License Key',
+        pro365: 'Request Instant $149/yr Invoice & License Key',
+        agency: 'Request Founding Agency Pack ($99/mo) Key',
+      };
+      btn.textContent = labels[plan] || 'Request Instant Invoice & License Key';
+    }
+  }
+
   // ---- Wire Events ----
   function init() {
+    state.proToken = loadProToken();
+    syncProHeaderUI();
+    renderProfileSelect('');
+    renderCreditLedgerTable();
+
     const dropzone = $('dropzone');
     const fileInput = $('file-input');
 
     dropzone.addEventListener('click', () => fileInput.click());
+    dropzone.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
     dropzone.addEventListener('dragover', (e) => {
       e.preventDefault();
       dropzone.classList.add('dragover');
@@ -543,20 +833,39 @@
       e.target.value = '';
     });
 
-    $('btn-sample-shipbob').addEventListener('click', () => {
-      loadCSVTexts([{ name: 'shipbob_3mo_sample.csv', text: E.buildShipBobSampleCSV() }]);
+    function runShipBobDemo() {
+      loadParsedFiles([{ name: 'shipbob_3mo_sample.csv', parsed: E.parseCSV(E.buildShipBobSampleCSV()) }], { isSample: true });
+    }
+    function runRegionalDemo() {
+      loadParsedFiles([{ name: 'regional_3pl_sample.csv', parsed: E.parseCSV(E.buildRegional3PLSampleCSV()) }], { isSample: true });
+    }
+
+    $('btn-sample-shipbob').addEventListener('click', runShipBobDemo);
+    $('btn-sample-regional').addEventListener('click', runRegionalDemo);
+    $('btn-top-demo').addEventListener('click', runShipBobDemo);
+    if ($('btn-walkthrough-demo')) $('btn-walkthrough-demo').addEventListener('click', runShipBobDemo);
+
+    // Dual-bucket click filters
+    $('bucket-card-confirmed').addEventListener('click', () => {
+      state.activeBucket = state.activeBucket === 'confirmed' ? 'ALL' : 'confirmed';
+      renderDualBucketCards();
+      renderExceptionTable();
     });
-    $('btn-sample-regional').addEventListener('click', () => {
-      loadCSVTexts([{ name: 'regional_3pl_sample.csv', text: E.buildRegional3PLSampleCSV() }]);
-    });
-    $('btn-top-demo').addEventListener('click', () => {
-      loadCSVTexts([{ name: 'shipbob_3mo_sample.csv', text: E.buildShipBobSampleCSV() }]);
+    $('bucket-card-proof').addEventListener('click', () => {
+      state.activeBucket = state.activeBucket === 'needs_proof' ? 'ALL' : 'needs_proof';
+      renderDualBucketCards();
+      renderExceptionTable();
     });
 
+    // VTR notice copy (gated on real uploads unless unlocked)
     const vtrCopyBtn = $('btn-copy-vtr');
     if (vtrCopyBtn) {
       vtrCopyBtn.addEventListener('click', () => {
         if (!state.audit || !state.audit.vtrCompliance) return;
+        if (!isProUnlocked()) {
+          openProModal('buy', 'pro30');
+          return;
+        }
         const txt = E.generateVTRNotice(state.audit.vtrCompliance, {
           providerName: $('email-provider').value.trim() || '3PL Account Team',
           brandName: $('email-brand').value.trim() || '[Your Brand Name]',
@@ -575,9 +884,9 @@
     const params = new URLSearchParams(window.location.search);
     const demoParam = (params.get('demo') || '').toLowerCase();
     if (demoParam === 'shipbob') {
-      loadCSVTexts([{ name: 'shipbob_3mo_sample.csv', text: E.buildShipBobSampleCSV() }]);
+      runShipBobDemo();
     } else if (demoParam === 'regional' || demoParam === 'shipmonk') {
-      loadCSVTexts([{ name: 'regional_3pl_sample.csv', text: E.buildRegional3PLSampleCSV() }]);
+      runRegionalDemo();
     }
 
     // Collapsible config toggle
@@ -587,19 +896,96 @@
       $('btn-toggle-config').textContent = hidden ? 'Edit Rate Card & Columns' : 'Hide Rate Card';
     });
 
-    // Live rate-card recalculation
-    ['rc-basePick', 'rc-extraPick', 'rc-storageRate', 'rc-receivingRate', 'rc-shippingCap', 'rc-fuelCap', 'rc-driftPct', 'rc-allowCard', 'rc-allowAdmin'].forEach(
-      (id) => {
-        $(id).addEventListener('input', () => {
-          readRateCardInputs();
-          if (state.rows.length > 0) recomputeAndRender();
-        });
-        $(id).addEventListener('change', () => {
-          readRateCardInputs();
-          if (state.rows.length > 0) recomputeAndRender();
-        });
+    // Live rate-card recalculation (all 9 editable rates + 2 toggles)
+    [
+      'rc-basePick', 'rc-extraPick', 'rc-storageRate', 'rc-receivingRate',
+      'rc-returnRate', 'rc-packagingRate', 'rc-shippingCap', 'rc-fuelCap',
+      'rc-driftPct', 'rc-allowCard', 'rc-allowAdmin',
+    ].forEach((id) => {
+      const el = $(id);
+      if (!el) return;
+      el.addEventListener('input', () => {
+        readRateCardInputs();
+        if (state.rows.length > 0) recomputeAndRender();
+      });
+      el.addEventListener('change', () => {
+        readRateCardInputs();
+        if (state.rows.length > 0) recomputeAndRender();
+      });
+    });
+
+    // Local Multi-Client Profiles
+    $('btn-save-profile').addEventListener('click', () => {
+      const name = ($('profile-name').value || '').trim();
+      if (!name) {
+        alert('Enter a Client / Brand name first.');
+        return;
       }
-    );
+      readRateCardInputs();
+      const profiles = loadSavedProfiles();
+      profiles[name] = Object.assign({}, state.rateCard);
+      try {
+        localStorage.setItem(LS_PROFILES_KEY, JSON.stringify(profiles));
+      } catch {
+        alert('Could not save profile to localStorage.');
+        return;
+      }
+      renderProfileSelect(name);
+      $('profile-name').value = '';
+    });
+
+    $('profile-select').addEventListener('change', (e) => {
+      const name = e.target.value;
+      const profiles = loadSavedProfiles();
+      if (name && profiles[name]) {
+        state.rateCard = Object.assign({}, E.DEFAULT_RATE_CARD, profiles[name]);
+        $('email-brand').value = name;
+      } else {
+        state.rateCard = Object.assign({}, E.DEFAULT_RATE_CARD);
+      }
+      syncRateCardInputs();
+      if (state.rows.length > 0) recomputeAndRender();
+    });
+
+    $('btn-delete-profile').addEventListener('click', () => {
+      const name = $('profile-select').value;
+      if (!name) return;
+      const profiles = loadSavedProfiles();
+      delete profiles[name];
+      try {
+        localStorage.setItem(LS_PROFILES_KEY, JSON.stringify(profiles));
+      } catch {
+        // ignore
+      }
+      renderProfileSelect('');
+    });
+
+    $('btn-export-profiles').addEventListener('click', () => {
+      const profiles = loadSavedProfiles();
+      const blob = new Blob([JSON.stringify(profiles, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `useledgerdrift_client_ratecards_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    // Credit Ledger Form
+    $('credit-ledger-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const invoice = $('cl-invoice').value.trim();
+      const invoiceDate = $('cl-date').value;
+      const amount = parseFloat($('cl-amount').value) || 0;
+      if (!invoice || !invoiceDate) return;
+      const list = loadCreditLedger();
+      list.unshift({ invoice, invoiceDate, amount, status: 'Open' });
+      saveCreditLedger(list);
+      $('credit-ledger-form').reset();
+      renderCreditLedgerTable();
+    });
 
     $('search-input').addEventListener('input', (e) => {
       state.searchQuery = e.target.value;
@@ -617,27 +1003,166 @@
     $('email-brand').addEventListener('input', renderDisputeEmail);
 
     $('btn-copy-email').addEventListener('click', () => {
+      if (!isProUnlocked()) {
+        openProModal('buy', 'pro30');
+        return;
+      }
       const txt = $('dispute-email-text').value;
       navigator.clipboard.writeText(txt).then(() => {
         const btn = $('btn-copy-email');
         const old = btn.textContent;
-        btn.textContent = 'Copied to Clipboard';
+        btn.textContent = 'Copied to Clipboard ✓';
         setTimeout(() => (btn.textContent = old), 1800);
       });
     });
 
     $('btn-export-csv').addEventListener('click', () => {
       if (!state.audit) return;
+      if (!isProUnlocked()) {
+        openProModal('buy', 'pro30');
+        return;
+      }
       const csv = E.generateAuditCSV(state.audit.flags, state.anonymize);
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `3pl_audit_exceptions_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `useledgerdrift_exceptions_${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
+    });
+
+    $('btn-export-pdf').addEventListener('click', () => {
+      if (!state.audit || !IO) return;
+      if (!isProUnlocked()) {
+        openProModal('buy', 'pro30');
+        return;
+      }
+      const firmName = ($('whitelabel-firm') && $('whitelabel-firm').value.trim()) || 'UseLedgerDrift — 3PL Invoice Audit';
+      const brandName = ($('email-brand') && $('email-brand').value.trim()) || state.fileLabel || 'Client Audit';
+      const pdfBytes = IO.generateCFOPDFBytes(state.audit, {
+        firmName,
+        brandName,
+        preset: state.preset,
+        anonymize: state.anonymize,
+      });
+      const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `useledgerdrift_cfo_report_${new Date().toISOString().slice(0, 10)}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    // Pro Modal Triggers
+    $('btn-open-key-modal').addEventListener('click', () => openProModal('activate'));
+    $('btn-gate-unlock').addEventListener('click', () => openProModal('buy', 'pro30'));
+    $('btn-gate-have-key').addEventListener('click', () => openProModal('activate'));
+    $('btn-close-modal').addEventListener('click', closeProModal);
+    $('pro-modal').addEventListener('click', (e) => {
+      if (e.target === $('pro-modal')) closeProModal();
+    });
+    document.querySelectorAll('[data-open-pro]').forEach((btn) => {
+      btn.addEventListener('click', () => openProModal('buy', btn.dataset.openPro));
+    });
+    $('tab-get-pro').addEventListener('click', () => switchModalTab('buy'));
+    $('tab-activate-key').addEventListener('click', () => switchModalTab('activate'));
+    $('pro-plan-select').addEventListener('change', syncCheckoutButton);
+
+    // Pro Checkout / Instant Invoice Key Request Form
+    $('pro-invoice-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const plan = $('pro-plan-select').value;
+      const checkoutUrl = PRO_CONFIG.checkoutUrls[plan];
+      if (checkoutUrl) {
+        window.open(checkoutUrl, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      const email = $('pro-req-email').value.trim();
+      const provider = $('pro-req-3pl').value.trim();
+      if (!email) return;
+
+      const btn = $('btn-pro-submit');
+      const msg = $('pro-req-msg');
+      btn.disabled = true;
+      btn.textContent = 'Submitting Request...';
+      msg.textContent = '';
+
+      fetch(FORMSPREE_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          submission_type: 'pro_license_invoice_request',
+          _subject: `[UseLedgerDrift] License Request (${plan}) — ${provider || email}`,
+          plan,
+          email,
+          provider_or_firm: provider || 'Not specified',
+          detected_preset: state.preset || 'None loaded',
+        }),
+      })
+        .then((res) => {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          msg.textContent = 'Request received! Ethan will email your invoice link & License Key within 12 hours (30-Day Refund Guarantee applies).';
+          btn.textContent = 'Request Sent ✓';
+          $('pro-invoice-form').reset();
+        })
+        .catch(() => {
+          msg.textContent = 'Network error — please email ethan@useledgerdrift.com directly with your selected plan.';
+          btn.disabled = false;
+          syncCheckoutButton();
+        });
+    });
+
+    // License Key Activation (ONLY sends { key, instance } — zero invoice data)
+    $('license-activate-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const key = $('license-key-input').value.trim().toUpperCase();
+      const btn = $('btn-verify-key');
+      const msg = $('license-msg');
+      if (!key) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Verifying Key...';
+      msg.style.color = 'var(--ink-muted)';
+      msg.textContent = '';
+
+      try {
+        const res = await fetch('/api/verify-license', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ key, instance: getBrowserInstanceId() }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.valid) {
+          saveProToken({
+            tier: data.tier || 'pro',
+            expiresAt: data.expiresAt,
+            activatedAt: new Date().toISOString(),
+          });
+          msg.style.color = 'var(--brand)';
+          msg.textContent = `Unlocked! Valid until ${String(data.expiresAt).slice(0, 10)}. All audits remain 100% offline.`;
+          if (state.audit) {
+            renderVTRPanel();
+            renderExceptionTable();
+            renderDisputeEmail();
+          }
+          setTimeout(closeProModal, 1100);
+        } else {
+          msg.style.color = 'var(--danger)';
+          msg.textContent = data.error || 'Could not verify license key.';
+        }
+      } catch {
+        msg.style.color = 'var(--danger)';
+        msg.textContent = 'Network error contacting /api/verify-license.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Verify & Unlock Locally';
+      }
     });
 
     // ---- Anonymized 3PL Header Schema Submission (ZERO financial/PII data) ----
@@ -656,7 +1181,7 @@
       const msgEl = $('schema-msg');
       const payload = buildAnonymizedSchemaPayload();
       if (!payload.headers || payload.headers.length === 0) {
-        msgEl.textContent = 'Load or drop a CSV file first.';
+        msgEl.textContent = 'Load or drop a CSV/XLSX file first.';
         return;
       }
 
@@ -672,52 +1197,12 @@
         .then((res) => {
           if (!res.ok) throw new Error('HTTP ' + res.status);
           msgEl.textContent = 'Sent! Only headers & fee names were shared. We will add native support within 24h.';
-          btn.textContent = 'Headers Sent';
+          btn.textContent = 'Headers Sent ✓';
         })
         .catch(() => {
           msgEl.textContent = 'Network error submitting headers. Please try again in a moment.';
           btn.disabled = false;
           btn.textContent = 'Send Anonymized Headers Only';
-        });
-    });
-
-    // ---- Lead Capture Form (Step 0 Founding Waitlist) ----
-    $('waitlist-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const email = $('wl-email').value.trim();
-      const spend = $('wl-spend').value.trim();
-      const provider = $('wl-provider').value.trim();
-      if (!email) return;
-
-      const submitBtn = $('waitlist-form').querySelector('button[type="submit"]');
-      const msgEl = $('wl-msg');
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Submitting...';
-      msgEl.textContent = '';
-
-      fetch(FORMSPREE_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          submission_type: 'founding_waitlist',
-          _subject: `[LedgerDrift] Founding Access Request — ${provider || '3PL Brand'} (${spend || 'Spend TBD'})`,
-          email,
-          monthly_3pl_spend: spend || 'Not specified',
-          provider: provider || 'Not specified',
-          flagged_preview_usd: state.audit ? state.audit.summary.recoverableTotal : 0,
-          detected_preset: state.preset || 'Not loaded',
-        }),
-      })
-        .then((res) => {
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          msgEl.textContent = 'You are on the Founding Early Access list! We will reach out within 24 hours.';
-          $('waitlist-form').reset();
-          submitBtn.textContent = 'Request Received ✓';
-        })
-        .catch(() => {
-          msgEl.textContent = 'Submission failed due to a network error — please try again.';
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'Request Founding Access ($79/mo Lock-In)';
         });
     });
   }
@@ -739,9 +1224,9 @@
 
     const payload = {
       submission_type: '3pl_header_schema',
-      _subject: `[LedgerDrift] New 3PL Header Schema — ${providerName}`,
+      _subject: `[UseLedgerDrift] New 3PL Header Schema — ${providerName}`,
       provider_name: providerName,
-      detected_preset: state.preset || 'Generic 3PL CSV',
+      detected_preset: state.preset || 'Generic 3PL Export',
       headers: state.headers,
       unique_fee_names: Array.from(feeSet),
       row_count: state.rows.length,

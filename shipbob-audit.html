@@ -3,15 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Free ShipBob Invoice Audit &amp; Hidden Fee Checker (30-Day Dispute Window) | LedgerDrift</title>
-  <meta name="description" content="Audit your ShipBob billing export CSV locally in 10 seconds with zero upload. Catch silent pick &amp; storage drift, renamed fuel/peak surcharges, duplicate rebills, and unapproved Amazon VTR carrier switches before ShipBob's 30-day dispute cutoff." />
+  <title>2027 ShipBob Invoice Audit &amp; Section 5.7 30-Day Dispute Checker | UseLedgerDrift</title>
+  <meta name="description" content="Audit your ShipBob 10-column Transactions CSV or Excel (.xlsx) export locally in 10 seconds with zero upload. Catch Section 5.7 30-day disputes, 2027 renamed surcharges, duplicate storage, cancelled Shopify orders, and Amazon FBM VTR carrier swaps." />
   <link rel="canonical" href="https://useledgerdrift.com/shipbob-audit.html" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://useledgerdrift.com/shipbob-audit.html" />
-  <meta property="og:title" content="Free ShipBob Invoice Audit &amp; Hidden Fee Checker | LedgerDrift" />
-  <meta property="og:description" content="Spot ShipBob billing overcharges, renamed surcharges, duplicate storage lines, and unapproved Amazon FBM carrier switches in 10 seconds — 100% browser-side, zero upload." />
-  <meta name="twitter:card" content="summary" />
-  <link rel="stylesheet" href="styles.css" />
+  <meta property="og:title" content="2027 ShipBob Invoice Audit &amp; Section 5.7 Dispute Checker | UseLedgerDrift" />
+  <meta property="og:description" content="Spot ShipBob billing overcharges, renamed 2027 surcharges, duplicate bin storage, and unapproved Amazon FBM carrier swaps in 10 seconds — 100% browser-local, zero upload." />
+  <meta property="og:image" content="https://useledgerdrift.com/og-card.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="/styles.css" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -19,26 +21,26 @@
     "mainEntity": [
       {
         "@type": "Question",
-        "name": "How long do I have to dispute a ShipBob invoice overcharge?",
+        "name": "How long do I have to dispute a ShipBob invoice under Section 5.7?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "ShipBob's standard terms typically allow a 30-day window from the invoice date to dispute billing discrepancies. Auditing raw billing CSV exports monthly ensures you submit itemized credit requests before the cutoff."
+          "text": "ShipBob's standard Merchant Terms of Service (Section 5.7) enforce a strict 30-day billing dispute window from the invoice date. Auditing your raw Finances > Billing 10-column Transactions CSV at month-end ensures you file itemized credit requests before credits are permanently forfeited."
         }
       },
       {
         "@type": "Question",
-        "name": "Does LedgerDrift upload my ShipBob CSV or Shopify orders to a server?",
+        "name": "Does UseLedgerDrift upload my ShipBob CSV or Shopify orders to a server?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "No. LedgerDrift runs 100% locally in your browser via JavaScript. Your ShipBob invoices, tracking numbers, and contract rates never leave your laptop, and you can mask Order and Tracking IDs before exporting dispute evidence."
+          "text": "No. UseLedgerDrift runs 100% locally inside your browser with zero server uploads and zero ad trackers. Your ShipBob billing exports, contract rates, and tracking numbers never leave your laptop."
         }
       },
       {
         "@type": "Question",
-        "name": "Can LedgerDrift catch silent carrier switches that hurt Amazon FBM VTR?",
+        "name": "How does UseLedgerDrift handle ShipBob's Credit rows and Fee Type vs. Transaction Type columns?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes. LedgerDrift scans your outbound shipping lines for non-integrated carriers (such as UniUni, GOFO, PiggyShip, or SpeedX) and missing tracking numbers, flagging shipments that risk pushing Amazon Valid Tracking Rate below 95%."
+          "text": "UseLedgerDrift's native ShipBob 10-Column preset reads Fee Type (not the generic Charge/Credit Transaction Type label), automatically normalizes positive-signed Credit rows as credits, and matches Store Order ID against fulfilled Shopify orders."
         }
       }
     ]
@@ -48,90 +50,142 @@
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
-      <a href="index.html" class="brand">
-        <span class="brand-mark">LD</span>
-        <span>LedgerDrift</span>
-      </a>
-      <span class="privacy-note">100% Browser-Side · Zero Server Upload</span>
+      <a href="/" class="brand"><span class="brand-mark">LD</span><span>UseLedgerDrift</span></a>
+      <nav class="topbar-nav">
+        <a href="/#pricing-section">Pricing</a>
+        <a href="/2027-3pl-gri-surcharge-audit.html">2027 GRI</a>
+        <a href="/3pl-audit-for-ecommerce-bookkeepers.html">For Bookkeepers</a>
+        <a href="/security.html">Security</a>
+      </nav>
       <div class="topbar-actions">
-        <a href="index.html?demo=shipbob" class="btn btn-secondary btn-sm">Try ShipBob Demo</a>
-        <a href="index.html" class="btn btn-primary btn-sm">Audit My CSV Free</a>
+        <a href="/?demo=shipbob" class="btn btn-secondary btn-sm">Try ShipBob 3-Mo Demo</a>
+        <a href="/" class="btn btn-primary btn-sm">Audit ShipBob CSV</a>
       </div>
     </div>
   </header>
 
   <main class="container">
     <section class="seo-hero">
-      <span class="seo-kicker">SHIPBOB BILLING &amp; CARRIER AUDIT GUIDE · 2026</span>
-      <h1>Free ShipBob Invoice Audit Tool: Catch Hidden Fees &amp; Carrier Switches Before the 30-Day Cutoff</h1>
+      <span class="seo-kicker">SHIPBOB BILLING &amp; SECTION 5.7 AUDIT GUIDE · 2027</span>
+      <h1>2027 ShipBob Invoice Audit: Catch Hidden Fees, Renamed Surcharges &amp; Carrier Switches Before the 30-Day Section 5.7 Cutoff</h1>
       <p class="hero-sub">
-        Stop fighting fragile Excel VLOOKUPs across 500-line ShipBob billing exports. Drop 1–3 months of raw ShipBob CSVs directly in your browser to flag silent unit-rate drift, renamed surcharges, duplicate charges, and unapproved Amazon FBM carrier swaps — with zero server upload and zero NDA exposure.
+        Stop fighting broken Excel VLOOKUPs across 500-line ShipBob Transactions exports. Drop 1–6 months of raw ShipBob <strong>CSV or Excel (.xlsx)</strong> exports locally in your browser to separate <strong>Confirmed Billing Claims</strong> from proof-needed items, catch 2027 UPS/FedEx/USPS surcharge drift, and flag unapproved Amazon FBM carrier swaps — with <strong>0 bytes uploaded</strong>.
       </p>
       <div class="seo-cta-row">
-        <a href="index.html" class="btn btn-primary">Upload ShipBob CSV (Free, No Login)</a>
-        <a href="index.html?demo=shipbob" class="btn btn-secondary">Inspect 3-Month ShipBob Demo ($871.07 Flagged)</a>
+        <a href="/" class="btn btn-primary">Upload ShipBob CSV / XLSX (Free Diagnostic)</a>
+        <a href="/?demo=shipbob" class="btn btn-secondary">Load Realistic 3-Mo ShipBob Demo (with VTR)</a>
       </div>
     </section>
 
     <div class="callout-warn">
-      <strong>Urgent ShipBob Timing Rule:</strong> Standard 3PL agreements (including ShipBob's ToS) enforce a strict <strong>30-day billing dispute window</strong>. Waiting until an operational fire cools down often means forfeiting credits permanently. Pull your raw itemized billing CSV at the start of every month and send line-item order IDs immediately.
+      <strong>ShipBob Section 5.7 Timing Rule (30-Day Cutoff):</strong> Under standard ShipBob merchant terms, billing disputes not submitted with itemized line evidence within <strong>30 days of invoice date</strong> are permanently waived. UseLedgerDrift also includes a built-in local <strong>30-Day Dispute Countdown &amp; Credit Ledger</strong> so no credit request slips past the deadline.
     </div>
 
-    <section class="seo-grid" aria-label="Top ShipBob billing leaks">
+    <section class="card seo-card" style="margin-bottom:24px;">
+      <h2>Exact Export Path: How to Pull Your ShipBob 10-Column Transactions CSV</h2>
+      <ol style="margin:10px 0 0;padding-left:20px;color:var(--ink-muted);font-size:14.5px;line-height:1.8;">
+        <li>In your ShipBob Dashboard, navigate to <strong>Finances → Billing → Transactions</strong> (avoid the rolled-up PDF invoice summary, which hides line-level order IDs and fee codes).</li>
+        <li>Export the last <strong>2 to 3 months</strong> as CSV or Excel (<code>.xlsx</code>) containing the standard 10 columns: <code>Transaction ID</code>, <code>Invoice Date</code>, <code>Invoice Type</code>, <code>Transaction Type</code>, <code>Fee Type</code>, <code>Store Order ID</code>, <code>Tracking Number</code>, <code>Billed Weight</code>, <code>Charge For Date</code>, and <code>Amount</code>.</li>
+        <li>Optionally export your matching <strong>Shopify Orders CSV</strong> (UseLedgerDrift automatically strips <code>Cancelled at</code>, refunded/voided, and unfulfilled rows).</li>
+        <li>Drop all files together into <a href="/" style="color:var(--brand);font-weight:600;">UseLedgerDrift</a> — auto-detects both ShipBob's 10-column and legacy formats, normalizes positive-signed <code>Credit</code> rows, and generates a dual-bucket CFO PDF + credit email in 10 seconds.</li>
+      </ol>
+    </section>
+
+    <section class="seo-grid" aria-label="Top ShipBob billing leaks in 2027">
       <article class="card seo-card">
-        <h2>1. Renamed Fuel, Peak &amp; Energy Surcharges</h2>
-        <p>When <code>Fuel Adjustment</code> quietly mutates into <code>Energy Recovery Fee</code>, <code>Outsourced Fuel Surcharge</code>, <code>AHS Peak Season</code>, or <code>Origin Demand Fee</code> across months, standard spreadsheet VLOOKUPs break silently. LedgerDrift normalizes 169 2026–2027 surcharge aliases automatically to expose true month-over-month drift.</p>
+        <h2>1. Renamed 2027 Fuel, Peak &amp; Energy Surcharges</h2>
+        <p>When <code>Fuel Adjustment</code> mutates into <code>Energy Recovery Fee</code> or <code>Outsourced Fuel Surcharge</code> across months, spreadsheet formulas silently miss the hike. UseLedgerDrift normalizes <strong>169 surcharge aliases</strong> automatically to expose true month-over-month unit-rate drift.</p>
       </article>
       <article class="card seo-card">
-        <h2>2. Month-End Cutoff Duplicate Bin Storage &amp; WRO Spikes</h2>
-        <p>Warehouse storage rows often lack an Order ID, causing standard deduplication formulas to miss double-billed bin/pallet charges across month-end cutoffs. LedgerDrift deduplicates storage lines by warehouse, period, quantity, and amount while keeping valid split shipments safe.</p>
+        <h2>2. Month-End Cutoff Duplicate Storage &amp; WMS Penalties</h2>
+        <p>Storage lines lack an Order ID, allowing duplicate bin/pallet lines to sneak past standard deduplication. UseLedgerDrift deduplicates by warehouse, period, qty, and amount — and flags 100%-win-rate WMS penalties like <code>Missing PLD Fee</code> and <code>Non-Compliant Label Fee</code> directly into Bucket 1.</p>
       </article>
       <article class="card seo-card">
         <h2>3. Silent Carrier Switches Hurting Amazon FBM VTR</h2>
-        <p>If your 3PL routes Amazon FBM orders onto non-integrated regional couriers (UniUni, GOFO, SpeedX, PiggyShip) without notice, your Valid Tracking Rate can drop below 95% and trigger listing suspension. LedgerDrift automatically checks every billed shipment against Amazon's approved carrier whitelist.</p>
+        <p>If orders are routed onto non-integrated last-mile couriers (UniUni, GOFO, SpeedX, PiggyShip) without notice, Amazon Valid Tracking Rate can drop below 95%. UseLedgerDrift scans every shipment's carrier and tracking prefix automatically.</p>
       </article>
       <article class="card seo-card">
-        <h2>4. Uncontracted Portal, Admin &amp; 3% Card Surcharges</h2>
-        <p>Surprise <code>Technology Portal Fees</code>, <code>Label Reorientation Fees</code>, <code>ASN Mismatch Fees</code>, and avoidable 3% credit card surcharges quietly compound every month. Plug in your signed rate card once and export a ready-to-send credit dispute email + itemized CSV in 10 seconds.</p>
+        <h2>4. Credit Card Surcharges &amp; Uncontracted Admin Fees</h2>
+        <p>Flag explicit 3% credit card processing fees, <code>Technology Portal Fees</code>, and <code>Shipping Correction Surcharges</code> against your contracted rates, keeping Bucket 1 (Confirmed Claims) strictly separated from Bucket 2 (Items Requiring 3PL Proof).</p>
       </article>
     </section>
 
-    <section class="card seo-card" style="margin-bottom:28px;">
-      <h2>How to Export Your ShipBob Billing CSV &amp; Run a 10-Second Audit</h2>
-      <ol style="margin:10px 0 0;padding-left:20px;color:var(--ink-muted);font-size:14px;line-height:1.75;">
-        <li>In your ShipBob dashboard, go to <strong>Billing → Invoices / Transactions</strong> and export the last <strong>2 to 3 months</strong> as itemized CSV files (not just the summary PDF).</li>
-        <li>Optionally export your matching <strong>Shopify Orders CSV</strong> to flag billed charges on cancelled or unfulfilled orders.</li>
-        <li>Open <a href="index.html" style="color:var(--brand);font-weight:600;">LedgerDrift's browser-only auditor</a> and drop all monthly CSV files together (auto-detects ShipBob's <code>Transaction Type</code>, <code>Fulfillment Center</code>, <code>Order ID</code>, and <code>Invoice Amount</code> columns).</li>
-        <li>Enter your contracted Pick &amp; Pack, Storage, and WRO Receiving rates, then click <strong>Export Exceptions CSV</strong> and <strong>Copy Email</strong> to submit your credit request within the 30-day window.</li>
-      </ol>
+    <section class="lead-magnet-card">
+      <div>
+        <h2>Get the Free 2027 ShipBob Section 5.7 Monthly Close Checklist</h2>
+        <p>Enter your work email to receive our 1-page ShipBob monthly reconciliation checklist + 2027 UPS/FedEx/USPS renamed-fee quick reference.</p>
+      </div>
+      <form class="waitlist-form" id="sb-lead-form">
+        <input type="email" id="sb-email" required placeholder="Work email (e.g. ops@yourbrand.com)" />
+        <button type="submit" class="btn btn-accent">Send ShipBob 2027 Checklist</button>
+        <div id="sb-msg" style="font-size:12.5px;color:#a7e3d0;min-height:18px;"></div>
+      </form>
     </section>
 
     <section class="faq-section" aria-label="ShipBob Audit FAQ">
       <h2>ShipBob Invoice Audit FAQ</h2>
       <details class="faq-item" open>
         <summary>How long do I have to dispute a ShipBob invoice overcharge?</summary>
-        <p>Most ShipBob merchant agreements enforce a 30-day dispute cutoff from the invoice date. Reconciling raw itemized CSVs every month ensures every variance is backed by Order IDs and invoice numbers before the window closes.</p>
+        <p>Under ShipBob's standard Section 5.7 terms, merchants typically have 30 days from invoice issuance to submit itemized billing disputes. Running a 10-second check at the start of each month protects every credit window.</p>
       </details>
       <details class="faq-item">
-        <summary>Does LedgerDrift require my ShipBob API key or upload my invoices?</summary>
-        <p>Never. All parsing, rate-card comparison, Shopify cross-checking, and VTR carrier checks execute locally inside your browser. Nothing is transmitted to any server.</p>
+        <summary>Does UseLedgerDrift require my ShipBob API key or upload my invoices?</summary>
+        <p>Never. All parsing, rate-card comparison, Shopify cancelled-order matching, and VTR carrier checks execute 100% locally inside your browser with zero server uploads and zero ad scripts (<a href="/security.html" style="color:var(--brand);font-weight:600;">verify in DevTools</a>).</p>
       </details>
       <details class="faq-item">
-        <summary>What if my ShipBob CSV has custom columns or a new fee code?</summary>
-        <p>You can remap any column inside the auditor in 2 clicks, or submit <strong>only</strong> the anonymized column headers &amp; unique fee names (zero dollar amounts or order IDs) for native support within 24 hours.</p>
+        <summary>How much does UseLedgerDrift cost compared to $149–$1,000/mo tools?</summary>
+        <p>Instant diagnostics on unlimited rows (with totals, dual-bucket split, charts, VTR score, and top 3 rows) are <strong>$0</strong>. Unlock full 17-column CSV, CFO PDF, and complete dispute emails with a one-time <strong>$39 30-day Local Pro Pass</strong> (0% recovery cut, 30-day money-back guarantee) or <strong>$99/mo</strong> for unlimited-client bookkeeper practices.</p>
       </details>
     </section>
   </main>
 
   <footer class="footer">
     <div class="container footer-inner">
-      <span>LedgerDrift · Browser-Only 3PL Billing Audit &amp; VTR Compliance Tool.</span>
-      <nav class="footer-links" aria-label="3PL Audit Guides">
-        <a href="index.html">Live 3PL Auditor</a>
-        <a href="shipmonk-audit.html">ShipMonk Audit Guide</a>
-        <a href="3pl-checklist.html">2026 3PL Audit Checklist</a>
+      <span>UseLedgerDrift — 3PL Invoice Audit · Contact: ethan@useledgerdrift.com</span>
+      <nav class="footer-links">
+        <a href="/">Live Auditor</a>
+        <a href="/2027-3pl-gri-surcharge-audit.html">2027 GRI Guide</a>
+        <a href="/shipmonk-audit.html">ShipMonk Audit</a>
+        <a href="/flexport-invoice-audit.html">Flexport DSKU</a>
+        <a href="/implentio-alternative.html">Implentio Alternative</a>
+        <a href="/3pl-audit-for-ecommerce-bookkeepers.html">Bookkeepers</a>
       </nav>
     </div>
   </footer>
+
+  <script>
+    (function () {
+      const f = document.getElementById('sb-lead-form');
+      if (!f) return;
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const btn = f.querySelector('button[type="submit"]');
+        const msg = document.getElementById('sb-msg');
+        btn.disabled = true;
+        btn.textContent = 'Sending...';
+        fetch('https://formspree.io/f/moedbggo', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            submission_type: 'seo_lead_magnet_shipbob',
+            _subject: '[UseLedgerDrift] ShipBob 2027 Checklist Request',
+            email: document.getElementById('sb-email').value.trim(),
+            source_page: '/shipbob-audit.html',
+          }),
+        })
+          .then((r) => {
+            if (!r.ok) throw new Error();
+            msg.textContent = 'Sent! You can drop your ShipBob CSV locally on the home page right now.';
+            btn.textContent = 'Requested ✓';
+            f.reset();
+          })
+          .catch(() => {
+            msg.textContent = 'Network error — email ethan@useledgerdrift.com.';
+            btn.disabled = false;
+            btn.textContent = 'Send ShipBob 2027 Checklist';
+          });
+      });
+    })();
+  </script>
 </body>
 </html>
