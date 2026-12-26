@@ -111,61 +111,91 @@ async function main() {
     console.log(`Verified store: ${targetStore.name} (${targetStore.id}, status: ${targetStore.status})`);
   }
 
-  // 2. Create 3 UseLedgerDrift products idempotently
-  const { product: pro30 } = await client.onetimeProducts.create(
-    {
-      storeId,
-      name: 'UseLedgerDrift Local Pro Pass (30-Day)',
-      description: '30-day unlimited browser-local 3PL CSV/XLSX invoice audits, 17-col CSV, CFO PDF, dual-bucket dispute email & Amazon FBM VTR notices. Zero auto-renewal.',
-      prices: {
-        USD: { amount: '39.00', taxCategory: TaxCategory.Software },
-      },
-      successUrl: 'https://useledgerdrift.com/',
-      metadata: { plan: 'pro30', days: '30' },
-    },
-    { idempotencyKey: `useledgerdrift-pro30-${storeId}` }
-  );
+  // Read existing Product IDs from wrangler.jsonc if present
+  const wranglerPath = path.join(repoRoot, 'wrangler.jsonc');
+  const existingWrangler = fs.existsSync(wranglerPath)
+    ? JSON.parse(fs.readFileSync(wranglerPath, 'utf8'))
+    : { vars: {} };
+  const existingVars = existingWrangler.vars || {};
 
-  const { product: pro365 } = await client.onetimeProducts.create(
-    {
-      storeId,
-      name: 'UseLedgerDrift Local Pro Annual',
-      description: '365-day unlimited browser-local 3PL CSV/XLSX invoice audits, 17-col CSV, CFO PDF, dual-bucket dispute email & Amazon FBM VTR notices.',
-      prices: {
-        USD: { amount: '149.00', taxCategory: TaxCategory.Software },
-      },
-      successUrl: 'https://useledgerdrift.com/',
-      metadata: { plan: 'pro365', days: '365' },
-    },
-    { idempotencyKey: `useledgerdrift-pro365-${storeId}` }
-  );
+  let pro30Id = existingVars.WAFFO_PROD_PRO30 || '';
+  let pro365Id = existingVars.WAFFO_PROD_PRO365 || '';
+  let agencyId = existingVars.WAFFO_PROD_AGENCY || '';
 
-  const { product: agency } = await client.subscriptionProducts.create(
-    {
-      storeId,
-      name: 'UseLedgerDrift Agency / Bookkeeper Local Pack',
-      description: 'Monthly unlimited-client browser-local 3PL invoice auditing for e-commerce accounting firms & fractional CFOs. Includes white-label CFO PDF & 24h custom header priority.',
-      billingPeriod: BillingPeriod.Monthly,
-      prices: {
-        USD: { amount: '99.00', taxCategory: TaxCategory.SaaS },
+  if (isProd && pro30Id && pro365Id && agencyId) {
+    console.log('\nReusing existing store Product IDs from wrangler.jsonc (identical across test & prod):');
+    console.log(`  WAFFO_PROD_PRO30  = ${pro30Id}`);
+    console.log(`  WAFFO_PROD_PRO365 = ${pro365Id}`);
+    console.log(`  WAFFO_PROD_AGENCY = ${agencyId}`);
+  } else {
+    // 2. Create 3 UseLedgerDrift products idempotently
+    const { product: pro30 } = await client.onetimeProducts.create(
+      {
+        storeId,
+        name: 'UseLedgerDrift Local Pro Pass (30-Day)',
+        description: '30-day unlimited browser-local 3PL CSV/XLSX invoice audits, 17-col CSV, CFO PDF, dual-bucket dispute email & Amazon FBM VTR notices. Zero auto-renewal.',
+        prices: {
+          USD: { amount: '39.00', taxCategory: TaxCategory.Software },
+        },
+        successUrl: 'https://useledgerdrift.com/',
+        metadata: { plan: 'pro30', days: '30' },
       },
-      successUrl: 'https://useledgerdrift.com/',
-      metadata: { plan: 'agency', days: '35' },
-    },
-    { idempotencyKey: `useledgerdrift-agency-${storeId}` }
-  );
+      { idempotencyKey: `useledgerdrift-pro30-${storeId}` }
+    );
 
-  console.log('\nProducts ready:');
-  console.log(`  WAFFO_PROD_PRO30  = ${pro30.id}`);
-  console.log(`  WAFFO_PROD_PRO365 = ${pro365.id}`);
-  console.log(`  WAFFO_PROD_AGENCY = ${agency.id}`);
+    const { product: pro365 } = await client.onetimeProducts.create(
+      {
+        storeId,
+        name: 'UseLedgerDrift Local Pro Annual',
+        description: '365-day unlimited browser-local 3PL CSV/XLSX invoice audits, 17-col CSV, CFO PDF, dual-bucket dispute email & Amazon FBM VTR notices.',
+        prices: {
+          USD: { amount: '149.00', taxCategory: TaxCategory.Software },
+        },
+        successUrl: 'https://useledgerdrift.com/',
+        metadata: { plan: 'pro365', days: '365' },
+      },
+      { idempotencyKey: `useledgerdrift-pro365-${storeId}` }
+    );
+
+    const { product: agency } = await client.subscriptionProducts.create(
+      {
+        storeId,
+        name: 'UseLedgerDrift Agency / Bookkeeper Local Pack',
+        description: 'Monthly unlimited-client browser-local 3PL invoice auditing for e-commerce accounting firms & fractional CFOs. Includes white-label CFO PDF & 24h custom header priority.',
+        billingPeriod: BillingPeriod.Monthly,
+        prices: {
+          USD: { amount: '99.00', taxCategory: TaxCategory.SaaS },
+        },
+        successUrl: 'https://useledgerdrift.com/',
+        metadata: { plan: 'agency', days: '35' },
+      },
+      { idempotencyKey: `useledgerdrift-agency-${storeId}` }
+    );
+
+    pro30Id = pro30.id;
+    pro365Id = pro365.id;
+    agencyId = agency.id;
+
+    console.log('\nProducts ready:');
+    console.log(`  WAFFO_PROD_PRO30  = ${pro30Id}`);
+    console.log(`  WAFFO_PROD_PRO365 = ${pro365Id}`);
+    console.log(`  WAFFO_PROD_AGENCY = ${agencyId}`);
+  }
 
   if (isProd) {
-    console.log('\nPublishing products to PRODUCTION (one-way)...');
-    await client.onetimeProducts.publish({ id: pro30.id });
-    await client.onetimeProducts.publish({ id: pro365.id });
-    await client.subscriptionProducts.publish({ id: agency.id });
-    console.log('Published all 3 products to production.');
+    console.log('\nPublishing products from test -> PRODUCTION (one-way, first-publish-only)...');
+    for (const [label, fn, id] of [
+      ['pro30', () => client.onetimeProducts.publish({ id: pro30Id }), pro30Id],
+      ['pro365', () => client.onetimeProducts.publish({ id: pro365Id }), pro365Id],
+      ['agency', () => client.subscriptionProducts.publish({ id: agencyId }), agencyId],
+    ]) {
+      try {
+        await fn();
+        console.log(`  Published ${label} (${id}) to production.`);
+      } catch (err) {
+        console.warn(`  Publish notice for ${label} (${id}) (may already be published):`, err && err.message ? err.message : err);
+      }
+    }
   }
 
   // 3. Register HTTPS Webhook
@@ -183,19 +213,18 @@ async function main() {
     console.warn('Webhook registration notice (may already exist):', err && err.message ? err.message : err);
   }
 
-  // 4. Auto-update wrangler.jsonc vars with the 3 created Product IDs
-  const wranglerPath = path.join(repoRoot, 'wrangler.jsonc');
+  // 4. Auto-update wrangler.jsonc vars with the 3 Product IDs and environment
   if (fs.existsSync(wranglerPath)) {
-    const wr = JSON.parse(fs.readFileSync(wranglerPath, 'utf8'));
+    const wr = Object.assign({}, existingWrangler);
     wr.vars = Object.assign({}, wr.vars, {
       WAFFO_STORE_ID: storeId,
       WAFFO_ENVIRONMENT: isProd ? 'prod' : 'test',
-      WAFFO_PROD_PRO30: pro30.id,
-      WAFFO_PROD_PRO365: pro365.id,
-      WAFFO_PROD_AGENCY: agency.id,
+      WAFFO_PROD_PRO30: pro30Id,
+      WAFFO_PROD_PRO365: pro365Id,
+      WAFFO_PROD_AGENCY: agencyId,
     });
     fs.writeFileSync(wranglerPath, JSON.stringify(wr, null, 2) + '\n', 'utf8');
-    console.log('\nUpdated wrangler.jsonc automatically with all 3 Product IDs!');
+    console.log('\nUpdated wrangler.jsonc automatically!');
   }
 
   console.log('\nFinal config written to wrangler.jsonc:');
@@ -204,9 +233,9 @@ async function main() {
       {
         WAFFO_STORE_ID: storeId,
         WAFFO_ENVIRONMENT: isProd ? 'prod' : 'test',
-        WAFFO_PROD_PRO30: pro30.id,
-        WAFFO_PROD_PRO365: pro365.id,
-        WAFFO_PROD_AGENCY: agency.id,
+        WAFFO_PROD_PRO30: pro30Id,
+        WAFFO_PROD_PRO365: pro365Id,
+        WAFFO_PROD_AGENCY: agencyId,
       },
       null,
       2

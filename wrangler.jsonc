@@ -13,7 +13,7 @@
   },
   "vars": {
     "WAFFO_STORE_ID": "STO_5rH13FJzBMQW4cEaF2N60h",
-    "WAFFO_ENVIRONMENT": "test",
+    "WAFFO_ENVIRONMENT": "prod",
     "WAFFO_PROD_PRO30": "PROD_7XMGYsGfff0Z6XKyzQr4iP",
     "WAFFO_PROD_PRO365": "PROD_4h7hgjB83GievPWEgc68lm",
     "WAFFO_PROD_AGENCY": "PROD_0ak6ljNt0pTankI5e8UVoP"
