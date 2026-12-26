@@ -3,20 +3,32 @@
 
 /**
  * Founder utility to generate signed offline-verifiable UseLedgerDrift License Keys.
+ * Reads LICENSE_SIGNING_SECRET from environment or local ignored .env.license file.
  * Usage:
- *   LICENSE_SIGNING_SECRET="your-secret" node scripts/issue-license-key.js PRO 30
- *   LICENSE_SIGNING_SECRET="your-secret" node scripts/issue-license-key.js PRO 365
- *   LICENSE_SIGNING_SECRET="your-secret" node scripts/issue-license-key.js AGY 30
+ *   node scripts/issue-license-key.js PRO 30
+ *   node scripts/issue-license-key.js PRO 365
+ *   node scripts/issue-license-key.js AGY 30
  */
 
+const fs = require('fs');
+const path = require('path');
 const crypto = require('crypto');
 
-const secret = process.env.LICENSE_SIGNING_SECRET;
+let secret = process.env.LICENSE_SIGNING_SECRET;
+if (!secret) {
+  const envPath = path.join(__dirname, '..', '.env.license');
+  if (fs.existsSync(envPath)) {
+    const raw = fs.readFileSync(envPath, 'utf8');
+    const m = raw.match(/^LICENSE_SIGNING_SECRET=(.+)$/m);
+    if (m) secret = m[1].trim().replace(/^["']|["']$/g, '');
+  }
+}
+
 const tier = (process.argv[2] || 'PRO').toUpperCase();
 const days = parseInt(process.argv[3] || '30', 10);
 
 if (!secret) {
-  console.error('Error: Set LICENSE_SIGNING_SECRET environment variable first.');
+  console.error('Error: Set LICENSE_SIGNING_SECRET env var or create .env.license in repo root.');
   process.exit(1);
 }
 if (!['PRO', 'AGY'].includes(tier)) {

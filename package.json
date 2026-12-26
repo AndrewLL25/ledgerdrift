@@ -1,0 +1,17 @@
+{
+  "name": "useledgerdrift",
+  "version": "1.1.0",
+  "private": true,
+  "description": "UseLedgerDrift — 100% browser-local 3PL invoice auditor with Waffo Pancake MoR checkout & license verification",
+  "scripts": {
+    "test": "node test-engine.js",
+    "waffo:setup": "node scripts/setup-waffo-pancake.mjs",
+    "waffo:setup:prod": "node scripts/setup-waffo-pancake.mjs --prod"
+  },
+  "dependencies": {
+    "@waffo/pancake-ts": "^0.30.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

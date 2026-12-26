@@ -1,3 +1,7 @@
 docs/radar-log.md
 .DS_Store
 node_modules/
+.env
+.env.license
+.env.waffo
+*.pem

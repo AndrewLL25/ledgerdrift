@@ -4,17 +4,12 @@
   const E = window.ThreePLAuditEngine;
   const IO = window.LedgerDriftLocalIO;
 
-  // Live Formspree endpoint for Anonymized 3PL Header Requests & Invoice Key Requests (NEVER sends raw invoice rows)
+  // Live Formspree endpoint for Anonymized 3PL Header Requests & fallback invoice requests (NEVER sends raw invoice rows)
   const FORMSPREE_ENDPOINT = 'https://formspree.io/f/moedbggo';
 
-  // Plug in Creem.io / Paddle / Stripe Payment Links here once your payment entity is active.
-  // While empty, the modal automatically runs in "Instant Invoice & Founder Key Request" mode (zero dead links).
+  // Waffo Pancake checkout is driven dynamically by Worker /api/checkout/config & /api/checkout/create.
+  // While Waffo Merchant ID / Private Key / Product IDs are not yet set in Cloudflare, the modal gracefully falls back to invoice request mode.
   const PRO_CONFIG = {
-    checkoutUrls: {
-      pro30: '',   // e.g. 'https://www.creem.io/payment/prod_...'
-      pro365: '',  // e.g. 'https://www.creem.io/payment/prod_...'
-      agency: '',  // e.g. 'https://www.creem.io/payment/prod_...'
-    },
     freeVisibleExceptionRows: 3,
     freeVisibleVtrRows: 2,
   };
@@ -41,6 +36,7 @@
     showAllRows: false,
     isSample: false,
     proToken: null,
+    checkoutConfig: null,
   };
 
   const $ = (id) => document.getElementById(id);
@@ -754,7 +750,26 @@
     });
   }
 
-  // ---- Pro Unlock Modal Logic ----
+  // ---- Pro Unlock Modal & Waffo Pancake Checkout Logic ----
+  async function loadCheckoutConfig() {
+    if (state.checkoutConfig) return state.checkoutConfig;
+    try {
+      const res = await fetch('/api/checkout/config', { method: 'GET' });
+      if (res.ok) {
+        state.checkoutConfig = await res.json();
+        return state.checkoutConfig;
+      }
+    } catch {
+      // Offline or static-only preview — fall back gracefully
+    }
+    state.checkoutConfig = { provider: 'waffo', ready: false, plans: { pro30: false, pro365: false, agency: false } };
+    return state.checkoutConfig;
+  }
+
+  function isWaffoPlanReady(planKey) {
+    return Boolean(state.checkoutConfig && state.checkoutConfig.ready && state.checkoutConfig.plans && state.checkoutConfig.plans[planKey]);
+  }
+
   function openProModal(tab, planKey) {
     const modal = $('pro-modal');
     if (!modal) return;
@@ -764,6 +779,7 @@
       $('pro-plan-select').value = planKey;
     }
     syncCheckoutButton();
+    loadCheckoutConfig().then(syncCheckoutButton);
   }
 
   function closeProModal() {
@@ -781,11 +797,16 @@
 
   function syncCheckoutButton() {
     const plan = ($('pro-plan-select') && $('pro-plan-select').value) || 'pro30';
-    const url = PRO_CONFIG.checkoutUrls[plan];
     const btn = $('btn-pro-submit');
     if (!btn) return;
-    if (url) {
-      btn.textContent = 'Continue to Secure Checkout →';
+    if (isWaffoPlanReady(plan)) {
+      const modeTag = state.checkoutConfig && state.checkoutConfig.mode === 'test' ? ' (Test Mode)' : '';
+      const liveLabels = {
+        pro30: `Pay $39 Securely via Waffo Checkout${modeTag} →`,
+        pro365: `Pay $149/yr Securely via Waffo Checkout${modeTag} →`,
+        agency: `Subscribe $99/mo via Waffo Checkout${modeTag} →`,
+      };
+      btn.textContent = liveLabels[plan] || `Continue to Secure Checkout${modeTag} →`;
     } else {
       const labels = {
         pro30: 'Request Instant $39 Invoice & License Key',
@@ -793,6 +814,55 @@
         agency: 'Request Founding Agency Pack ($99/mo) Key',
       };
       btn.textContent = labels[plan] || 'Request Instant Invoice & License Key';
+    }
+  }
+
+  async function pollWaffoClaim(ref) {
+    openProModal('activate');
+    const msg = $('license-msg');
+    const input = $('license-key-input');
+    if (msg) {
+      msg.style.color = 'var(--brand)';
+      msg.textContent = 'Payment received! Confirming Waffo order and generating your Local License Key...';
+    }
+
+    for (let attempt = 0; attempt < 15; attempt++) {
+      try {
+        const res = await fetch(`/api/checkout/claim?ref=${encodeURIComponent(ref)}`);
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.status === 'ready' && data.licenseKey) {
+          saveProToken({
+            tier: data.tier || 'pro',
+            expiresAt: data.expiresAt,
+            licenseKey: data.licenseKey,
+            activatedAt: new Date().toISOString(),
+          });
+          if (input) input.value = data.licenseKey;
+          if (msg) {
+            msg.style.color = 'var(--brand)';
+            msg.innerHTML = `<strong>Unlocked!</strong> Your License Key is <code class="mono">${escHtml(data.licenseKey)}</code> (valid through ${escHtml(String(data.expiresAt).slice(0, 10))}). Save this key for future browsers — all audits run 100% offline.`;
+          }
+          if (state.audit) {
+            renderVTRPanel();
+            renderExceptionTable();
+            renderDisputeEmail();
+          }
+          try {
+            window.history.replaceState({}, document.title, window.location.pathname);
+          } catch {
+            // ignore history error
+          }
+          return;
+        }
+      } catch {
+        // retry cleanly
+      }
+      await new Promise((r) => setTimeout(r, 1500));
+    }
+
+    if (msg) {
+      msg.style.color = 'var(--warn)';
+      msg.textContent = `Order ${ref} is still confirming. Refresh in a few seconds or email ethan@useledgerdrift.com with ref ${ref} for immediate key delivery.`;
     }
   }
 
@@ -880,13 +950,16 @@
       });
     }
 
-    // Deep-link support from SEO landing pages (?demo=shipbob or ?demo=regional)
+    // Deep-link support from SEO landing pages (?demo=shipbob or ?demo=regional) & Waffo post-checkout claim
     const params = new URLSearchParams(window.location.search);
     const demoParam = (params.get('demo') || '').toLowerCase();
     if (demoParam === 'shipbob') {
       runShipBobDemo();
     } else if (demoParam === 'regional' || demoParam === 'shipmonk') {
       runRegionalDemo();
+    }
+    if (params.get('waffo_paid') === '1' && params.get('ref')) {
+      pollWaffoClaim(params.get('ref'));
     }
 
     // Collapsible config toggle
@@ -1074,15 +1147,10 @@
     $('tab-activate-key').addEventListener('click', () => switchModalTab('activate'));
     $('pro-plan-select').addEventListener('change', syncCheckoutButton);
 
-    // Pro Checkout / Instant Invoice Key Request Form
-    $('pro-invoice-form').addEventListener('submit', (e) => {
+    // Pro Checkout (Waffo Pancake Hosted Checkout when ready, else Instant Invoice Request)
+    $('pro-invoice-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const plan = $('pro-plan-select').value;
-      const checkoutUrl = PRO_CONFIG.checkoutUrls[plan];
-      if (checkoutUrl) {
-        window.open(checkoutUrl, '_blank', 'noopener,noreferrer');
-        return;
-      }
       const email = $('pro-req-email').value.trim();
       const provider = $('pro-req-3pl').value.trim();
       if (!email) return;
@@ -1090,9 +1158,35 @@
       const btn = $('btn-pro-submit');
       const msg = $('pro-req-msg');
       btn.disabled = true;
-      btn.textContent = 'Submitting Request...';
+      msg.style.color = 'var(--brand)';
       msg.textContent = '';
 
+      await loadCheckoutConfig();
+      if (isWaffoPlanReady(plan)) {
+        btn.textContent = 'Creating Secure Waffo Checkout...';
+        try {
+          const res = await fetch('/api/checkout/create', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ plan, buyerEmail: email }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.checkoutUrl) {
+            // Same-tab redirect avoids Safari/mobile popup blockers per Waffo Pancake best practice
+            window.location.href = data.checkoutUrl;
+            return;
+          }
+          throw new Error(data.error || 'Could not start Waffo checkout.');
+        } catch (err) {
+          msg.style.color = 'var(--danger)';
+          msg.textContent = (err && err.message) || 'Checkout temporarily unavailable. Please email ethan@useledgerdrift.com.';
+          btn.disabled = false;
+          syncCheckoutButton();
+          return;
+        }
+      }
+
+      btn.textContent = 'Submitting Request...';
       fetch(FORMSPREE_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -1112,6 +1206,7 @@
           $('pro-invoice-form').reset();
         })
         .catch(() => {
+          msg.style.color = 'var(--danger)';
           msg.textContent = 'Network error — please email ethan@useledgerdrift.com directly with your selected plan.';
           btn.disabled = false;
           syncCheckoutButton();
