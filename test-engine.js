@@ -18,13 +18,16 @@ const expectedMap = {
   carrier_misc_surcharge: 'Carrier Surcharge / Adjustment',
 };
 
-// 1. Verify every alias in FEE_ALIASES maps to its expected canonical bucket
+// 1. Verify every alias in FEE_ALIASES is unique and maps to its expected canonical bucket
 assert.ok(eng.FEE_ALIASES, 'FEE_ALIASES must be exported from engine.js');
+const seenAliases = new Set();
 let aliasCount = 0;
 for (const [group, list] of Object.entries(eng.FEE_ALIASES)) {
   const expectedCanonical = expectedMap[group];
   assert.ok(expectedCanonical, `Unknown FEE_ALIASES group: ${group}`);
   for (const raw of list) {
+    assert.ok(!seenAliases.has(raw), `Duplicate alias detected in FEE_ALIASES: "${raw}"`);
+    seenAliases.add(raw);
     for (const variant of [raw, raw.toUpperCase(), `  ${raw.replace(/ /g, '  ')}  `]) {
       const res = eng.classifyFee(variant);
       assert.strictEqual(
@@ -36,6 +39,39 @@ for (const [group, list] of Object.entries(eng.FEE_ALIASES)) {
     aliasCount++;
   }
 }
+assert.strictEqual(aliasCount, 319, 'Expected 319 deduplicated FEE_ALIASES');
+
+// 1b. Verify Unicode en/em dash variants, word-boundary safety, and 2027 renamed pairs
+assert.strictEqual(
+  eng.classifyFee('Demand — Additional Handling Surcharge').canonical,
+  'Peak / Demand Surcharge',
+  'FedEx em-dash Demand AHS classified as Peak / Demand Surcharge'
+);
+assert.strictEqual(
+  eng.classifyFee('Additional Handling – Dimension').canonical,
+  'Carrier Surcharge / Adjustment',
+  'DHL en-dash Additional Handling Dimension classified as Carrier Surcharge'
+);
+assert.strictEqual(
+  eng.classifyFee('Oversize Piece').canonical,
+  eng.classifyFee('Additional Handling – Dimension').canonical,
+  'DHL 2026->2027 renamed pair normalizes to same canonical bucket'
+);
+assert.strictEqual(
+  eng.classifyFee('Dimension Noncompliance Fee').canonical,
+  eng.classifyFee('Dimension and Weight Noncompliance Fee').canonical,
+  'USPS 2026->2027 renamed pair normalizes to same canonical bucket'
+);
+assert.strictEqual(
+  eng.classifyFee('Fuel and Logistics-Related Surcharge').canonical,
+  'Fuel / Energy Surcharge',
+  'Amazon 2027 3.5% Fuel and Logistics-Related Surcharge classified as Fuel'
+);
+assert.strictEqual(
+  eng.classifyFee('Missing Postage').canonical,
+  'Shipping / Postage',
+  'Boundary guard prevents "missing po" from misclassifying "Missing Postage"'
+);
 
 // 2. Verify Realistic ShipBob 3-month sample dataset exact reconciliation + Dual-Bucket + VTR showcase
 const sbParsed = eng.parseCSV(eng.buildShipBobSampleCSV());

@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google-site-verification" content="bLG-0vfgAY89VzVzCKM66GiusD_r-tg7EqQ6VqRUSQY" />
   <title>UseLedgerDrift — 3PL Invoice Audit, 2027 Surcharge Drift &amp; Amazon FBM VTR Checker</title>
-  <meta name="description" content="100% browser-local 3PL invoice audit for ShipBob, ShipMonk, Flexport, Extensiv, Mintsoft &amp; 10 native WMS CSV/XLSX exports. Zero server upload, zero ad trackers, 169 renamed 2027 surcharge aliases, and Amazon FBM VTR carrier compliance." />
+  <meta name="description" content="100% browser-local 3PL invoice audit for ShipBob, ShipMonk, Flexport, Extensiv, Mintsoft &amp; 10 native WMS CSV/XLSX exports. Zero server upload, zero ad trackers, 319 renamed 2027 surcharge aliases, and Amazon FBM VTR carrier compliance." />
   <link rel="canonical" href="https://useledgerdrift.com/" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://useledgerdrift.com/" />
   <meta property="og:site_name" content="UseLedgerDrift — 3PL Invoice Audit" />
   <meta property="og:title" content="UseLedgerDrift — 3PL Invoice Audit &amp; 2027 Rate-Drift Checker (Zero Upload)" />
-  <meta property="og:description" content="Audit 1–6 months of 3PL CSV or Excel (.xlsx) invoices locally in your browser. Zero upload, zero ad trackers, 169 renamed surcharges, dual-bucket claims, and Amazon FBM VTR guard." />
+  <meta property="og:description" content="Audit 1–6 months of 3PL CSV or Excel (.xlsx) invoices locally in your browser. Zero upload, zero ad trackers, 319 renamed surcharges, dual-bucket claims, and Amazon FBM VTR guard." />
   <meta property="og:image" content="https://useledgerdrift.com/og-card.svg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="UseLedgerDrift — 3PL Invoice Audit &amp; VTR Compliance Checker" />
@@ -77,9 +77,9 @@
       </a>
       <nav class="topbar-nav" aria-label="Primary navigation">
         <a href="#pricing-section">Pricing</a>
-        <a href="/3pl-audit-for-ecommerce-bookkeepers.html">For Bookkeepers</a>
-        <a href="/2027-3pl-gri-surcharge-audit.html">2027 GRI</a>
-        <a href="/security.html">Security</a>
+        <a href="/3pl-audit-for-ecommerce-bookkeepers">For Bookkeepers</a>
+        <a href="/2027-3pl-gri-surcharge-audit">2027 GRI</a>
+        <a href="/security">Security</a>
       </nav>
       <div class="topbar-actions">
         <button type="button" class="btn btn-secondary btn-sm" id="btn-top-demo">Load 3-Mo Sample</button>
@@ -101,8 +101,8 @@
             Drop 1–6 months of raw <strong>CSV or Excel (.xlsx)</strong> bills from ShipBob, ShipMonk, Flexport, Extensiv, Mintsoft, or any regional 3PL. Instantly separate <strong>Confirmed Billing Claims</strong> from items needing backup, expose renamed surcharges, and catch unapproved Amazon FBM carrier swaps — before your 30-day dispute cutoff closes.
           </p>
           <ul class="trust-list">
-            <li><span class="check-dot">✓</span><span><strong>Zero Upload, Zero Ad Scripts (NDA-Safe):</strong> Runs 100% offline in JavaScript — verify <code>0 bytes</code> transmitted in Chrome DevTools (<a href="/security.html" style="color:var(--brand);font-weight:600;">3-step proof</a>).</span></li>
-            <li><span class="check-dot">✓</span><span><strong>169 Renamed 2027 Surcharge Aliases:</strong> Auto-normalizes renamed fees (<em>Fuel Adj → Energy Recovery</em>, UPS Dec 21 50 lb AHS / Missing PLD, FedEx Jan 4, USPS 11% fuel) across 10 native WMS presets.</span></li>
+            <li><span class="check-dot">✓</span><span><strong>Zero Upload, Zero Ad Scripts (NDA-Safe):</strong> Runs 100% offline in JavaScript — verify <code>0 bytes</code> transmitted in Chrome DevTools (<a href="/security" style="color:var(--brand);font-weight:600;">3-step proof</a>).</span></li>
+            <li><span class="check-dot">✓</span><span><strong>319 Renamed 2027 Surcharge Aliases:</strong> Auto-normalizes renamed fees (<em>Fuel Adj → Energy Recovery</em>, UPS Dec 21 50 lb AHS / Missing PLD, FedEx Jan 4, USPS/DHL 2027 renamed pairs, Flexport Feb 6× penalties &amp; Amazon 3.5% fuel) across 10 native WMS presets.</span></li>
             <li><span class="check-dot">✓</span><span><strong>Exclusive Amazon/Walmart FBM VTR Guard:</strong> Flags silent downgrades to UniUni, GOFO, SpeedX &amp; PiggyShip before VTR drops below 95%, plus cancelled-order Shopify CSV matching.</span></li>
           </ul>
         </div>
@@ -121,7 +121,7 @@
             <input type="file" id="shopify-input" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden" />
           </div>
           <p style="margin:6px 0 10px;font-size:11.5px;color:var(--ink-soft);">
-            Tip: For ShipMonk &amp; UTC-billed 3PLs, export Shopify orders with a ±1 day buffer at month-start/end. Have scanned PDFs or messy multi-tab files? <a href="/concierge.html" style="color:var(--brand);font-weight:600;">Use our $199 Concierge 3-Mo Audit →</a>
+            Tip: For ShipMonk, UTC-billed 3PLs, or multi-day ship-lag cutoffs, export Shopify orders with a ±3–4 day buffer at month-start/end. Have scanned PDFs or messy multi-tab files? <a href="/concierge" style="color:var(--brand);font-weight:600;">Use our $199 Concierge 3-Mo Audit →</a>
           </p>
 
           <div class="sample-bar">
@@ -519,7 +519,7 @@
                 <td>Ad-network JS trackers on financial pages / manual errors</td>
               </tr>
               <tr>
-                <td><strong>169 Renamed Surcharges</strong></td>
+                <td><strong>319 Renamed Surcharges</strong></td>
                 <td><strong>Built-in cross-month alias normalization</strong></td>
                 <td>Custom onboarding rules</td>
                 <td>Parcel carrier focus only (misses 3PL warehouse fees)</td>
@@ -561,7 +561,7 @@
           </ol>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <button type="button" class="btn btn-primary btn-sm" id="btn-walkthrough-demo">Run 3-Mo ShipBob Sample Now</button>
-            <a href="/security.html" class="btn btn-secondary btn-sm">Read Full Security Verification →</a>
+            <a href="/security" class="btn btn-secondary btn-sm">Read Full Security Verification →</a>
           </div>
         </div>
 
@@ -572,7 +572,7 @@
           </div>
           <div class="devtools-mock">
             <div>&gt; File Drop: shipbob_oct_nov_dec_2026.xlsx (465 rows)</div>
-            <div>&gt; Engine: 10 native presets · 169 surcharge aliases · Pass A–G</div>
+            <div>&gt; Engine: 10 native presets · 319 surcharge aliases · Pass A–G</div>
             <div>&gt; Network Requests Sent During Audit: <strong style="color:#ffffff;">0 requests · 0 B transferred</strong></div>
             <div>&gt; Result: Confirmed Claims + VTR Risk Notice generated in 18 ms</div>
           </div>
@@ -623,7 +623,7 @@
               <li><span class="check-dot">✓</span><span><strong>CFO Executive PDF Report</strong> with Dual-Bucket separation</span></li>
               <li><span class="check-dot">✓</span><span>Auto-drafted <strong>Dual-Bucket Credit Email</strong> &amp; <strong>VTR Stop-Switch Notice</strong></span></li>
               <li><span class="check-dot">✓</span><span>Local 30-day dispute countdown &amp; promised credit ledger</span></li>
-              <li><span class="check-dot">✓</span><span><strong>30-Day Dual-Condition Money-Back Guarantee</strong> (<a href="/refund.html" style="color:var(--brand);font-weight:600;">terms</a>)</span></li>
+              <li><span class="check-dot">✓</span><span><strong>30-Day Dual-Condition Money-Back Guarantee</strong> (<a href="/refund" style="color:var(--brand);font-weight:600;">terms</a>)</span></li>
             </ul>
           </div>
           <div style="display:grid;gap:8px;">
@@ -649,7 +649,7 @@
           </div>
           <div style="display:grid;gap:8px;">
             <button type="button" class="btn btn-primary" style="width:100%;" data-open-pro="agency">Get Agency Local Pack — $99/mo</button>
-            <a href="/3pl-audit-for-ecommerce-bookkeepers.html" class="btn btn-secondary btn-sm" style="width:100%;">Bookkeeper Pilot ($0 Upfront) →</a>
+            <a href="/3pl-audit-for-ecommerce-bookkeepers" class="btn btn-secondary btn-sm" style="width:100%;">Bookkeeper Pilot ($0 Upfront) →</a>
           </div>
         </div>
       </div>
@@ -662,7 +662,7 @@
             Use our standalone <strong>$199 3-Month Concierge Forensic Audit</strong> (billed via direct B2B invoice, 0% cut, refunded if under $500 found).
           </div>
         </div>
-        <a href="/concierge.html" class="btn btn-secondary btn-sm">Learn About Concierge PDF Audit →</a>
+        <a href="/concierge" class="btn btn-secondary btn-sm">Learn About Concierge PDF Audit →</a>
       </div>
     </section>
 
@@ -673,7 +673,7 @@
           <span class="seo-kicker">100% INDEPENDENT · ZERO 3PL AFFILIATION</span>
           <h2 id="founder-heading" style="margin:0 0 10px;font-size:21px;">Built &amp; Maintained by Ethan — Direct Founder Support</h2>
           <p style="margin:0 0 12px;color:var(--ink-muted);font-size:14px;">
-            UseLedgerDrift is an independent software product — we do <strong>not</strong> operate a competing 3PL warehouse, we do <strong>not</strong> take kickbacks to move your inventory, and we never run ad trackers on your financial data. Every rule in our 169-alias surcharge engine comes directly from real ShipBob, ShipMonk, Flexport, Extensiv, Mintsoft, and regional 3PL invoices.
+            UseLedgerDrift is an independent software product — we do <strong>not</strong> operate a competing 3PL warehouse, we do <strong>not</strong> take kickbacks to move your inventory, and we never run ad trackers on your financial data. Every rule in our 319-alias surcharge engine comes directly from real ShipBob, ShipMonk, Flexport, Extensiv, Mintsoft, and regional 3PL invoices.
           </p>
           <p style="margin:0;font-size:13.5px;color:var(--ink);">
             <strong>Direct Founder Email:</strong> <a href="mailto:ethan@useledgerdrift.com" style="color:var(--brand);font-weight:700;">ethan@useledgerdrift.com</a> · Typical reply under 12 hours.
@@ -690,7 +690,7 @@
             <li>Your 3PL provides signed documentation disproving our confirmed flagged claims,</li>
           </ul>
           <p style="margin:0;font-size:13px;color:var(--ink-muted);">
-            Email <a href="mailto:ethan@useledgerdrift.com" style="color:var(--brand);font-weight:600;">ethan@useledgerdrift.com</a> for a <strong>100% refund — no questions asked</strong>. <a href="/refund.html" style="color:var(--brand);font-weight:600;">Full policy →</a>
+            Email <a href="mailto:ethan@useledgerdrift.com" style="color:var(--brand);font-weight:600;">ethan@useledgerdrift.com</a> for a <strong>100% refund — no questions asked</strong>. <a href="/refund" style="color:var(--brand);font-weight:600;">Full policy →</a>
           </p>
         </div>
       </div>
@@ -760,20 +760,20 @@
         <strong>UseLedgerDrift — 3PL Invoice Audit</strong> · Browser-Only 3PL Billing Audit &amp; VTR Compliance Tool · Contact: <a href="mailto:ethan@useledgerdrift.com" style="color:var(--brand);">ethan@useledgerdrift.com</a>
       </div>
       <nav class="footer-links" aria-label="Guides &amp; Legal">
-        <a href="/2027-3pl-gri-surcharge-audit.html">2027 GRI Guide</a>
-        <a href="/amazon-fbm-vtr-carrier-switch-checker.html">Amazon FBM VTR</a>
-        <a href="/shipbob-audit.html">ShipBob Audit</a>
-        <a href="/shipmonk-audit.html">ShipMonk Audit</a>
-        <a href="/flexport-invoice-audit.html">Flexport DSKU</a>
-        <a href="/ups-missing-pld-payer-rebilling-3pl-dispute.html">UPS Missing PLD</a>
-        <a href="/implentio-alternative.html">Implentio Alternative</a>
-        <a href="/3pl-checklist.html">2027 Checklist</a>
-        <a href="/3pl-audit-for-ecommerce-bookkeepers.html">Bookkeepers</a>
-        <a href="/concierge.html">PDF Concierge</a>
-        <a href="/security.html">Security</a>
-        <a href="/privacy.html">Privacy</a>
-        <a href="/terms.html">Terms</a>
-        <a href="/refund.html">Refund Policy</a>
+        <a href="/2027-3pl-gri-surcharge-audit">2027 GRI Guide</a>
+        <a href="/amazon-fbm-vtr-carrier-switch-checker">Amazon FBM VTR</a>
+        <a href="/shipbob-audit">ShipBob Audit</a>
+        <a href="/shipmonk-audit">ShipMonk Audit</a>
+        <a href="/flexport-invoice-audit">Flexport DSKU</a>
+        <a href="/ups-missing-pld-payer-rebilling-3pl-dispute">UPS Missing PLD</a>
+        <a href="/implentio-alternative">Implentio Alternative</a>
+        <a href="/3pl-checklist">2027 Checklist</a>
+        <a href="/3pl-audit-for-ecommerce-bookkeepers">Bookkeepers</a>
+        <a href="/concierge">PDF Concierge</a>
+        <a href="/security">Security</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <a href="/refund">Refund Policy</a>
       </nav>
     </div>
   </footer>

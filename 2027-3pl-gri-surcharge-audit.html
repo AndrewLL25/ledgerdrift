@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>2027 UPS, FedEx, Amazon Shipping &amp; USPS GRI 3PL Invoice Audit Guide (Buyer Side) | UseLedgerDrift</title>
   <meta name="description" content="Buyer-side guide to auditing 2027 carrier GRI hikes on 3PL invoices: Dec 21 UPS 50 lb AHS &amp; 5 new penalties, Jan 4 FedEx +6.49% light parcels, Jan 5 Amazon Shipping 3 cu ft, and Jan 17 USPS 11% permanent fuel surcharge." />
-  <link rel="canonical" href="https://useledgerdrift.com/2027-3pl-gri-surcharge-audit.html" />
+  <link rel="canonical" href="https://useledgerdrift.com/2027-3pl-gri-surcharge-audit" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <meta property="og:type" content="article" />
-  <meta property="og:url" content="https://useledgerdrift.com/2027-3pl-gri-surcharge-audit.html" />
+  <meta property="og:url" content="https://useledgerdrift.com/2027-3pl-gri-surcharge-audit" />
   <meta property="og:title" content="2027 Carrier GRI 3PL Invoice Audit Guide (Buyer Side) | UseLedgerDrift" />
   <meta property="og:description" content="Separate legitimate 2027 carrier GRI pass-throughs from 3PL silent markups, renamed surcharges, and warehouse WMS penalties — 100% browser-local." />
   <meta property="og:image" content="https://useledgerdrift.com/og-card.svg" />
@@ -44,8 +44,8 @@
       <a href="/" class="brand"><span class="brand-mark">LD</span><span>UseLedgerDrift</span></a>
       <nav class="topbar-nav">
         <a href="/#pricing-section">Pricing</a>
-        <a href="/3pl-audit-for-ecommerce-bookkeepers.html">For Bookkeepers</a>
-        <a href="/security.html">Security</a>
+        <a href="/3pl-audit-for-ecommerce-bookkeepers">For Bookkeepers</a>
+        <a href="/security">Security</a>
       </nav>
       <div class="topbar-actions">
         <a href="/?demo=shipbob" class="btn btn-secondary btn-sm">Run 3-Mo Sample</a>
@@ -116,7 +116,7 @@
       </article>
       <article class="card seo-card">
         <h2>Renamed Surcharges Break Excel VLOOKUPs</h2>
-        <p>Between December and January, 3PL portals frequently relabel <code>Fuel Adjustment</code> as <code>Energy Recovery Fee</code> or <code>Outsourced Fuel Surcharge</code>, or change <code>Peak Season Surcharge</code> into <code>Origin Demand Fee</code>. UseLedgerDrift normalizes <strong>169 surcharge aliases</strong> automatically so renamed hikes cannot hide.</p>
+        <p>Between December and January, 3PL portals frequently relabel <code>Fuel Adjustment</code> as <code>Energy Recovery Fee</code> or <code>Outsourced Fuel Surcharge</code>, or change <code>Peak Season Surcharge</code> into <code>Origin Demand Fee</code>. UseLedgerDrift normalizes <strong>319 surcharge aliases</strong> automatically so renamed hikes cannot hide.</p>
       </article>
       <article class="card seo-card">
         <h2>100% Win-Rate Disputes: Warehouse WMS Penalties</h2>
@@ -147,10 +147,10 @@
       <span>UseLedgerDrift — 3PL Invoice Audit · Contact: ethan@useledgerdrift.com</span>
       <nav class="footer-links">
         <a href="/">Live Auditor</a>
-        <a href="/amazon-fbm-vtr-carrier-switch-checker.html">Amazon FBM VTR</a>
-        <a href="/ups-missing-pld-payer-rebilling-3pl-dispute.html">UPS Missing PLD</a>
-        <a href="/shipbob-audit.html">ShipBob Audit</a>
-        <a href="/3pl-audit-for-ecommerce-bookkeepers.html">Bookkeepers</a>
+        <a href="/amazon-fbm-vtr-carrier-switch-checker">Amazon FBM VTR</a>
+        <a href="/ups-missing-pld-payer-rebilling-3pl-dispute">UPS Missing PLD</a>
+        <a href="/shipbob-audit">ShipBob Audit</a>
+        <a href="/3pl-audit-for-ecommerce-bookkeepers">Bookkeepers</a>
       </nav>
     </div>
   </footer>
@@ -173,7 +173,7 @@
             _subject: '[UseLedgerDrift] 2027 GRI Cheat Sheet Request',
             email: document.getElementById('gri-email').value.trim(),
             provider: document.getElementById('gri-3pl').value.trim() || 'Not specified',
-            source_page: '/2027-3pl-gri-surcharge-audit.html',
+            source_page: '/2027-3pl-gri-surcharge-audit',
           }),
         })
           .then((r) => {

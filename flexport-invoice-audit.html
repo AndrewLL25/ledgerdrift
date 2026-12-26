@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Flexport Fulfillment Invoice Audit &amp; $0.10/DSKU Minimum Storage Checker (2027) | UseLedgerDrift</title>
   <meta name="description" content="Audit Flexport (formerly Deliverr) billing CSV/XLSX exports locally in 10 seconds with zero upload. Auto-detects Flexport DSKU/MSKU headers, separates Minimum Storage Charge per DSKU ($0.10/day) from Reserve Storage, and flags surcharge drift." />
-  <link rel="canonical" href="https://useledgerdrift.com/flexport-invoice-audit.html" />
+  <link rel="canonical" href="https://useledgerdrift.com/flexport-invoice-audit" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <meta property="og:type" content="article" />
-  <meta property="og:url" content="https://useledgerdrift.com/flexport-invoice-audit.html" />
+  <meta property="og:url" content="https://useledgerdrift.com/flexport-invoice-audit" />
   <meta property="og:title" content="Flexport Fulfillment Invoice Audit &amp; DSKU Minimum Storage Checker | UseLedgerDrift" />
   <meta property="og:image" content="https://useledgerdrift.com/og-card.svg" />
   <link rel="stylesheet" href="/styles.css" />
@@ -43,9 +43,9 @@
       <a href="/" class="brand"><span class="brand-mark">LD</span><span>UseLedgerDrift</span></a>
       <nav class="topbar-nav">
         <a href="/#pricing-section">Pricing</a>
-        <a href="/2027-3pl-gri-surcharge-audit.html">2027 GRI</a>
-        <a href="/3pl-audit-for-ecommerce-bookkeepers.html">For Bookkeepers</a>
-        <a href="/security.html">Security</a>
+        <a href="/2027-3pl-gri-surcharge-audit">2027 GRI</a>
+        <a href="/3pl-audit-for-ecommerce-bookkeepers">For Bookkeepers</a>
+        <a href="/security">Security</a>
       </nav>
       <div class="topbar-actions">
         <a href="/?demo=shipbob" class="btn btn-secondary btn-sm">Try Live Demo</a>
@@ -63,14 +63,14 @@
       </p>
       <div class="seo-cta-row">
         <a href="/" class="btn btn-primary">Drop Flexport Billing CSV / XLSX (Free Diagnostic)</a>
-        <a href="/security.html" class="btn btn-secondary">Verify Zero Upload →</a>
+        <a href="/security" class="btn btn-secondary">Verify Zero Upload →</a>
       </div>
     </section>
 
     <section class="card seo-card" style="margin-bottom:24px;">
       <h2>How to Export Your Raw Flexport Billing CSV in 30 Seconds</h2>
       <ol style="margin:10px 0 0;padding-left:20px;color:var(--ink-muted);font-size:14.5px;line-height:1.8;">
-        <li>Log in to <code>portal.flexport.com/billing</code> (Flexport Seller Portal) and open <strong>Billing → Statements / Transactions</strong>.</li>
+        <li>Log in to <code>portal.flexport.com/billing</code> (Flexport Seller Portal) and open <strong>Reports → Billing → Order Level Details</strong> (or <strong>Billing → Statements / Transactions</strong>).</li>
         <li>Export the last <strong>2 to 3 months</strong> of itemized CSV files containing <code>Invoice Number</code>, <code>Charge Category</code>, <code>Charge Description</code>, <code>DSKU</code>, <code>Order ID</code>, <code>Service Level</code>, <code>Charged Date</code>, and <code>Amount</code>.</li>
         <li>Drop all files together into <a href="/" style="color:var(--brand);font-weight:600;">UseLedgerDrift</a>. The native Flexport preset maps every column automatically, separates <strong>Minimum Storage Charge per DSKU</strong> from base Reserve Storage, and flags cross-month drift and duplicates in 10 seconds.</li>
       </ol>
@@ -113,10 +113,10 @@
       <span>UseLedgerDrift — 3PL Invoice Audit · Contact: ethan@useledgerdrift.com</span>
       <nav class="footer-links">
         <a href="/">Live Auditor</a>
-        <a href="/2027-3pl-gri-surcharge-audit.html">2027 GRI Guide</a>
-        <a href="/shipbob-audit.html">ShipBob Audit</a>
-        <a href="/shipmonk-audit.html">ShipMonk Audit</a>
-        <a href="/implentio-alternative.html">Implentio Alternative</a>
+        <a href="/2027-3pl-gri-surcharge-audit">2027 GRI Guide</a>
+        <a href="/shipbob-audit">ShipBob Audit</a>
+        <a href="/shipmonk-audit">ShipMonk Audit</a>
+        <a href="/implentio-alternative">Implentio Alternative</a>
       </nav>
     </div>
   </footer>
@@ -138,7 +138,7 @@
             submission_type: 'seo_lead_magnet_flexport',
             _subject: '[UseLedgerDrift] Flexport DSKU Checklist Request',
             email: document.getElementById('flex-email').value.trim(),
-            source_page: '/flexport-invoice-audit.html',
+            source_page: '/flexport-invoice-audit',
           }),
         })
           .then((r) => {
