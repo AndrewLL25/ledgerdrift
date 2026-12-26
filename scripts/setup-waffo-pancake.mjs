@@ -44,19 +44,44 @@ const fileEnv = loadEnvFile(envPath);
 const merchantId = (process.env.WAFFO_MERCHANT_ID || fileEnv.WAFFO_MERCHANT_ID || '').trim();
 const privateKeyRaw = (process.env.WAFFO_PRIVATE_KEY || fileEnv.WAFFO_PRIVATE_KEY || '').trim();
 const privateKeyB64 = (process.env.WAFFO_PRIVATE_KEY_BASE64 || fileEnv.WAFFO_PRIVATE_KEY_BASE64 || '').trim();
-const pemFilePath = path.join(repoRoot, 'private.pem');
-const pemFromDisk = fs.existsSync(pemFilePath) ? fs.readFileSync(pemFilePath, 'utf8').trim() : '';
+
+function findPemFileOnDisk(dir) {
+  const explicitPath = (process.env.WAFFO_PRIVATE_KEY_PATH || fileEnv.WAFFO_PRIVATE_KEY_PATH || '').trim();
+  if (explicitPath) {
+    const resolved = path.isAbsolute(explicitPath) ? explicitPath : path.join(dir, explicitPath);
+    if (fs.existsSync(resolved)) return resolved;
+  }
+  const direct = path.join(dir, 'private.pem');
+  if (fs.existsSync(direct)) return direct;
+  const candidates = fs
+    .readdirSync(dir)
+    .filter((name) => name.endsWith('.pem'))
+    .map((name) => {
+      const full = path.join(dir, name);
+      return { name, full, mtime: fs.statSync(full).mtimeMs };
+    })
+    .sort((a, b) => {
+      const aWaffo = a.name.startsWith('waffo-private-key-') ? 1 : 0;
+      const bWaffo = b.name.startsWith('waffo-private-key-') ? 1 : 0;
+      if (aWaffo !== bWaffo) return bWaffo - aWaffo;
+      return b.mtime - a.mtime;
+    });
+  return candidates.length > 0 ? candidates[0].full : '';
+}
+
+const pemFilePath = findPemFileOnDisk(repoRoot);
+const pemFromDisk = pemFilePath ? fs.readFileSync(pemFilePath, 'utf8').trim() : '';
 const privateKey = privateKeyRaw || (privateKeyB64 ? Buffer.from(privateKeyB64, 'base64').toString('utf8') : '') || pemFromDisk;
 const storeId = (process.env.WAFFO_STORE_ID || fileEnv.WAFFO_STORE_ID || 'STO_5rH13FJzBMQW4cEaF2N60h').trim();
 const isProd = process.argv.includes('--prod');
 
 if (!merchantId || !privateKey) {
   console.error('Error: Missing WAFFO_MERCHANT_ID or WAFFO_PRIVATE_KEY.');
-  console.error('Create /Users/ethan/ledgerdrift/.env.waffo (gitignored) with:');
-  console.error('  WAFFO_MERCHANT_ID=MCH_...');
-  console.error('  WAFFO_PRIVATE_KEY_BASE64=<base64 of your private.pem>');
-  console.error('Find both in Waffo Dashboard -> API & Development (API 与开发) -> Create an API Key.');
+  console.error('Place your downloaded waffo-private-key-*.pem in /Users/ethan/ledgerdrift/ and put WAFFO_MERCHANT_ID=MER_... in .env.waffo.');
   process.exit(1);
+}
+if (!privateKeyRaw && !privateKeyB64 && pemFilePath) {
+  console.log(`Loaded private key from ${path.basename(pemFilePath)}`);
 }
 
 const client = new WaffoPancake({ merchantId, privateKey });

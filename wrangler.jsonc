@@ -2,7 +2,9 @@
   "name": "ledgerdrift",
   "main": "worker.js",
   "compatibility_date": "2026-12-26",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "observability": {
     "enabled": true,
     "traces": {
@@ -12,9 +14,9 @@
   "vars": {
     "WAFFO_STORE_ID": "STO_5rH13FJzBMQW4cEaF2N60h",
     "WAFFO_ENVIRONMENT": "test",
-    "WAFFO_PROD_PRO30": "",
-    "WAFFO_PROD_PRO365": "",
-    "WAFFO_PROD_AGENCY": ""
+    "WAFFO_PROD_PRO30": "PROD_7XMGYsGfff0Z6XKyzQr4iP",
+    "WAFFO_PROD_PRO365": "PROD_4h7hgjB83GievPWEgc68lm",
+    "WAFFO_PROD_AGENCY": "PROD_0ak6ljNt0pTankI5e8UVoP"
   },
   "d1_databases": [
     {
@@ -26,6 +28,8 @@
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": [
+      "/api/*"
+    ]
   }
 }
