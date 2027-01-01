@@ -5,6 +5,7 @@
   "description": "UseLedgerDrift — 100% browser-local 3PL invoice auditor with Waffo Pancake MoR checkout & license verification",
   "scripts": {
     "test": "node test-engine.js",
+    "indexnow": "node scripts/ping-indexnow.mjs",
     "waffo:setup": "node scripts/setup-waffo-pancake.mjs",
     "waffo:setup:prod": "node scripts/setup-waffo-pancake.mjs --prod"
   },
