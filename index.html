@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google-site-verification" content="bLG-0vfgAY89VzVzCKM66GiusD_r-tg7EqQ6VqRUSQY" />
   <title>UseLedgerDrift — 3PL Invoice Audit, 2027 Surcharge Drift &amp; Amazon FBM VTR Checker</title>
-  <meta name="description" content="100% browser-local 3PL invoice audit for ShipBob, ShipMonk, Flexport, Extensiv, Mintsoft &amp; 10 native WMS CSV/XLSX exports. Zero server upload, zero ad trackers, 319 renamed 2027 surcharge aliases, and Amazon FBM VTR carrier compliance." />
+  <meta name="description" content="100% browser-local 3PL invoice audit for ShipBob, ShipMonk, Flexport, Extensiv, Mintsoft &amp; 10 native WMS CSV/XLSX exports. Zero server upload, zero ad trackers, 402 renamed 2027 surcharge aliases, and Amazon FBM VTR carrier compliance." />
   <link rel="canonical" href="https://useledgerdrift.com/" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://useledgerdrift.com/" />
   <meta property="og:site_name" content="UseLedgerDrift — 3PL Invoice Audit" />
   <meta property="og:title" content="UseLedgerDrift — 3PL Invoice Audit &amp; 2027 Rate-Drift Checker (Zero Upload)" />
-  <meta property="og:description" content="Audit 1–6 months of 3PL CSV or Excel (.xlsx) invoices locally in your browser. Zero upload, zero ad trackers, 319 renamed surcharges, dual-bucket claims, and Amazon FBM VTR guard." />
+  <meta property="og:description" content="Audit 1–6 months of 3PL CSV or Excel (.xlsx) invoices locally in your browser. Zero upload, zero ad trackers, 402 renamed surcharges, dual-bucket claims, and Amazon FBM VTR guard." />
   <meta property="og:image" content="https://useledgerdrift.com/og-card.svg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="UseLedgerDrift — 3PL Invoice Audit &amp; VTR Compliance Checker" />
@@ -102,7 +102,7 @@
           </p>
           <ul class="trust-list">
             <li><span class="check-dot">✓</span><span><strong>Zero Upload, Zero Ad Scripts (NDA-Safe):</strong> Runs 100% offline in JavaScript — verify <code>0 bytes</code> transmitted in Chrome DevTools (<a href="/security" style="color:var(--brand);font-weight:600;">3-step proof</a>).</span></li>
-            <li><span class="check-dot">✓</span><span><strong>319 Renamed 2027 Surcharge Aliases:</strong> Auto-normalizes renamed fees (<em>Fuel Adj → Energy Recovery</em>, UPS Dec 21 50 lb AHS / Missing PLD, FedEx Jan 4, USPS/DHL 2027 renamed pairs, Flexport Feb 6× penalties &amp; Amazon 3.5% fuel) across 10 native WMS presets.</span></li>
+            <li><span class="check-dot">✓</span><span><strong>402 Renamed 2027 Surcharge Aliases:</strong> Auto-normalizes renamed fees (<em>Fuel Adj → Energy Recovery</em>, UPS Dec 21 50 lb AHS / Missing PLD, FedEx Jan 4, USPS/DHL 2027 renamed pairs, Flexport Feb 6× penalties &amp; Amazon 3.5% fuel) across 10 native WMS presets.</span></li>
             <li><span class="check-dot">✓</span><span><strong>Exclusive Amazon/Walmart FBM VTR Guard:</strong> Flags silent downgrades to UniUni, GOFO, SpeedX &amp; PiggyShip before VTR drops below 95%, plus cancelled-order Shopify CSV matching.</span></li>
           </ul>
         </div>
@@ -287,6 +287,14 @@
             <div class="bucket-desc" id="bucket-proof-sub">Postage outliers, MoM drift, compliance &amp; storage exceptions — request backup first</div>
           </div>
           <div class="bucket-amt mono" style="color:var(--warn);" id="bucket-proof-amt">$0.00</div>
+        </div>
+      </div>
+
+      <!-- Excel Scientific-Notation (E+) ID Corruption Guard -->
+      <div id="data-quality-banner" class="alert-banner hidden" role="alert" style="border-color:rgba(180,83,9,0.45);background:#fffbeb;">
+        <div>
+          <div class="alert-title" style="color:#92400e;">Excel Scientific-Notation (E+) Corruption Detected in IDs</div>
+          <ul class="alert-list" id="data-quality-list"></ul>
         </div>
       </div>
 
@@ -519,7 +527,7 @@
                 <td>Ad-network JS trackers on financial pages / manual errors</td>
               </tr>
               <tr>
-                <td><strong>319 Renamed Surcharges</strong></td>
+                <td><strong>402 Renamed Surcharges</strong></td>
                 <td><strong>Built-in cross-month alias normalization</strong></td>
                 <td>Custom onboarding rules</td>
                 <td>Parcel carrier focus only (misses 3PL warehouse fees)</td>
@@ -572,7 +580,7 @@
           </div>
           <div class="devtools-mock">
             <div>&gt; File Drop: shipbob_oct_nov_dec_2026.xlsx (465 rows)</div>
-            <div>&gt; Engine: 10 native presets · 319 surcharge aliases · Pass A–G</div>
+            <div>&gt; Engine: 10 native presets · 402 surcharge aliases · Pass A–G</div>
             <div>&gt; Network Requests Sent During Audit: <strong style="color:#ffffff;">0 requests · 0 B transferred</strong></div>
             <div>&gt; Result: Confirmed Claims + VTR Risk Notice generated in 18 ms</div>
           </div>
@@ -673,7 +681,7 @@
           <span class="seo-kicker">100% INDEPENDENT · ZERO 3PL AFFILIATION</span>
           <h2 id="founder-heading" style="margin:0 0 10px;font-size:21px;">Built &amp; Maintained by Ethan — Direct Founder Support</h2>
           <p style="margin:0 0 12px;color:var(--ink-muted);font-size:14px;">
-            UseLedgerDrift is an independent software product — we do <strong>not</strong> operate a competing 3PL warehouse, we do <strong>not</strong> take kickbacks to move your inventory, and we never run ad trackers on your financial data. Every rule in our 319-alias surcharge engine comes directly from real ShipBob, ShipMonk, Flexport, Extensiv, Mintsoft, and regional 3PL invoices.
+            UseLedgerDrift is an independent software product — we do <strong>not</strong> operate a competing 3PL warehouse, we do <strong>not</strong> take kickbacks to move your inventory, and we never run ad trackers on your financial data. Every rule in our 402-alias surcharge engine comes directly from real ShipBob, ShipMonk, Flexport, Extensiv, Mintsoft, and regional 3PL invoices.
           </p>
           <p style="margin:0;font-size:13.5px;color:var(--ink);">
             <strong>Direct Founder Email:</strong> <a href="mailto:ethan@useledgerdrift.com" style="color:var(--brand);font-weight:700;">ethan@useledgerdrift.com</a> · Typical reply under 12 hours.

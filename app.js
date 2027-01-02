@@ -309,6 +309,7 @@
     }
     renderKPIs();
     renderDualBucketCards();
+    renderDataQualityBanner();
     renderRenamedBanner();
     renderMonthlyChart();
     renderRuleBars();
@@ -351,6 +352,34 @@
     $('bucket-proof-sub').textContent = `${s.needsProofRows} backup-needed line(s) · Click to filter`;
     $('bucket-card-confirmed').classList.toggle('active-bucket', state.activeBucket === 'confirmed');
     $('bucket-card-proof').classList.toggle('active-bucket', state.activeBucket === 'needs_proof');
+  }
+
+  function renderDataQualityBanner() {
+    const dq = state.audit.dataQuality;
+    const banner = $('data-quality-banner');
+    if (!banner) return;
+    if (!dq || !dq.hasExcelSciNotation) {
+      banner.classList.add('hidden');
+      return;
+    }
+    banner.classList.remove('hidden');
+    const items = [];
+    if (dq.sciTrackingCount > 0) {
+      const sampleHtml = dq.sciTrackingSamples.map((s) => `<code>${escHtml(s)}</code>`).join(', ');
+      items.push(
+        `<li><strong>${dq.sciTrackingCount.toLocaleString()} Tracking Number(s)</strong> were truncated to scientific notation by Excel (e.g. ${sampleHtml}). Corrupted tracking IDs can break split-shipment deduplication and VTR carrier verification.</li>`
+      );
+    }
+    if (dq.sciOrderCount > 0) {
+      const sampleHtml = dq.sciOrderSamples.map((s) => `<code>${escHtml(s)}</code>`).join(', ');
+      items.push(
+        `<li><strong>${dq.sciOrderCount.toLocaleString()} Order ID(s)</strong> were truncated to scientific notation by Excel (e.g. ${sampleHtml}), which can break Shopify order matching.</li>`
+      );
+    }
+    items.push(
+      `<li><strong>Fix:</strong> Re-download the raw CSV or <code>.xlsx</code> directly from your 3PL portal and drop it straight into UseLedgerDrift without opening and re-saving it in Excel.</li>`
+    );
+    $('data-quality-list').innerHTML = items.join('');
   }
 
   function renderRenamedBanner() {

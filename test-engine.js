@@ -39,7 +39,7 @@ for (const [group, list] of Object.entries(eng.FEE_ALIASES)) {
     aliasCount++;
   }
 }
-assert.strictEqual(aliasCount, 319, 'Expected 319 deduplicated FEE_ALIASES');
+assert.strictEqual(aliasCount, 402, 'Expected 402 deduplicated FEE_ALIASES');
 
 // 1b. Verify Unicode en/em dash variants, word-boundary safety, and 2027 renamed pairs
 assert.strictEqual(
@@ -72,6 +72,44 @@ assert.strictEqual(
   'Shipping / Postage',
   'Boundary guard prevents "missing po" from misclassifying "Missing Postage"'
 );
+assert.strictEqual(
+  eng.classifyFee('FSC').canonical,
+  'Fuel / Energy Surcharge',
+  'Standalone FSC abbreviation classified as Fuel / Energy Surcharge'
+);
+assert.strictEqual(
+  eng.classifyFee('Offscreen Setup').canonical,
+  'Other / Uncontracted Fee',
+  'Boundary guard prevents "fsc" from matching inside "Offscreen"'
+);
+assert.strictEqual(
+  eng.classifyFee('Relabelling Charge').canonical,
+  'Compliance / Exception Fee',
+  'UK double-l Relabelling Charge classified as Compliance / Exception Fee'
+);
+assert.strictEqual(
+  eng.classifyFee('Capacity Surcharge').canonical,
+  'Peak / Demand Surcharge',
+  'PostNord Capacity Surcharge classified as Peak / Demand Surcharge'
+);
+assert.strictEqual(
+  eng.classifyFee('Beyond Point').canonical,
+  'Carrier Surcharge / Adjustment',
+  'Purolator Beyond Point classified as Carrier Surcharge / Adjustment'
+);
+
+// 1c. Verify Excel Scientific-Notation (E+) Tracking / Order ID Corruption Guard
+const sciCSV = [
+  'Invoice ID,Transaction Date,Order ID,Tracking Number,Carrier,Transaction Type,Quantity,Invoice Amount',
+  'INV-E1,2027-01-04,1.00234E+12,9.40011E+21,USPS,Shipping,1,6.50',
+  'INV-E1,2027-01-04,ORD-CLEAN-1,7.8491E+14,FedEx,Missing or Incorrect EDI,1,12.00',
+].join('\n');
+const sciParsed = eng.parseCSV(sciCSV);
+const sciAudit = eng.runAudit(sciParsed.rows, eng.detectColumns(sciParsed.headers).mapping, eng.DEFAULT_RATE_CARD);
+assert.strictEqual(sciAudit.dataQuality.hasExcelSciNotation, true, 'Detects Excel E+ scientific notation corruption');
+assert.strictEqual(sciAudit.dataQuality.sciTrackingCount, 2, 'Counts 2 corrupted tracking numbers');
+assert.strictEqual(sciAudit.dataQuality.sciOrderCount, 1, 'Counts 1 corrupted order ID');
+assert.strictEqual(sciAudit.summary.confirmedTotal, 12.0, 'Missing or Incorrect EDI placed in Bucket 1 Confirmed Claims');
 
 // 2. Verify Realistic ShipBob 3-month sample dataset exact reconciliation + Dual-Bucket + VTR showcase
 const sbParsed = eng.parseCSV(eng.buildShipBobSampleCSV());

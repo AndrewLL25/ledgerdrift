@@ -173,6 +173,8 @@
       'demand surcharge',
       'peak season surcharge',
       'peak surcharge',
+      'peak charge',
+      'capacity surcharge',
       'network peak fee',
       'origin surge fee',
       'origin demand fee',
@@ -195,10 +197,22 @@
     ],
     fuel_surcharge: [
       'fuel surcharge',
+      'usps fuel surcharge',
+      'export fuel surcharge',
+      'import fuel surcharge',
+      'fuel surcharges (fsc)',
+      'fsc',
       'fuel adj',
       'fuel pass-through',
+      'admin fuel fee',
       'energy recovery',
       'energy recovery fee',
+      'energy surcharge',
+      'global energy surcharge',
+      'environmental surcharge',
+      'green surcharge',
+      'sulphur surcharge',
+      'fuel, sulphur and currency surcharge',
       'transportation adjustment',
       'carbon adjustment',
       'outsourced fuel surcharge',
@@ -228,6 +242,8 @@
       'admin fee',
       'administrative fee',
       'administration fee',
+      'duties & taxes prepaid admin fee',
+      'copy customs documentation administration fee',
       'operational surcharge',
       'platform fee',
       'portal fee',
@@ -235,9 +251,11 @@
       'software licensing fee',
       'seat license fee',
       'monthly minimum fee',
+      'min invoice charge',
       'minimum shortfall fee',
       'minimum spend adjustment',
       'minimum top-up',
+      'green initiative/paper invoice',
       'integration fee',
       'edi fee',
       'edi connection maintenance',
@@ -283,6 +301,7 @@
     ],
     compliance_exception_fee: [
       'label reorientation fee',
+      'unreadable label',
       'dock congestion surcharge',
       'special projects fee',
       'special project fee',
@@ -295,6 +314,12 @@
       'asn mismatch fee',
       'asn non-compliance fee',
       'un-manifested sku surcharge',
+      'non-manifested item surcharge',
+      'missing or incorrect edi',
+      'uro fee',
+      'unidentified receiving order fee',
+      'wro fee',
+      'wro non-compliance fee',
       'compliance fee',
       'handling adjustment',
       'period shipping adjustments',
@@ -309,6 +334,8 @@
       'offboarding fee',
       'exit fee',
       'inventory release fee',
+      'inventory removal fee',
+      'removal fee',
       'inventory sweep fee',
       'custom packaging surcharge',
       'custom packaging fee',
@@ -363,6 +390,7 @@
       'gs1 label fee',
       'barcode labeling fee',
       'relabeling fee',
+      'relabelling charge',
       'missing container label',
       'non-scannable, incorrect, or missing barcode',
       'missing barcode',
@@ -390,22 +418,34 @@
       'protected delivery',
       'protected delivery pin',
       'paper document fee',
+      'paper trade document fee',
       'paper clearance document fee',
       'air waybill fee',
       'paper air waybill fee',
+      'paper airbill fee',
       'air shipping document surcharge',
       'ground shipping document surcharge',
       'electronic label fee',
+      'data entry',
       'residential surcharge',
       'residential delivery surcharge',
       'residential delivery charge',
       'ground residential extended',
       'residential reclassification',
       'international residential delivery charge',
+      'private person/private address',
       'remote area surcharge',
+      'remote rural',
+      'beyond point',
+      'restricted destination',
+      'congestion charge (london)',
       'delivery area surcharge',
       'extended delivery area surcharge',
       'pickup area surcharge',
+      'limited-access locations',
+      'limited access fee',
+      'inside pickup or delivery',
+      'inside delivery',
       'additional handling surcharge',
       'additional handling surcharge - dimension',
       'additional handling - dimension',
@@ -417,25 +457,42 @@
       'over maximum limits',
       'over max limits surcharge',
       'extra heavy package fee',
+      'overweight piece',
+      '>10lb weight surcharge',
       'ground unauthorized package charge',
       'unauthorized oversize-commercial',
       'unauthorized package',
+      'out-of-spec surcharge',
       'oversize surcharge',
       'oversize charge',
       'oversize piece',
+      'oversize return',
+      'oversized / overweight charge',
       'overweight or oversize item fee',
+      'over length',
       'overmax handling fee',
       'flat product and overhang handling fee',
       'overhang handling fee',
       'non-conveyable piece',
+      'non-conveyable piece (ncp)',
+      'non-conveyable piece - irregular',
+      'non compatible charge',
       'non-stackable surcharge',
       'non-stackable ahc',
+      'non stackable pallet',
       'address correction fee',
       'address correction',
+      'barcode label and address correction fee',
       'delivery intervention required',
       'delivery intercept fee',
       'delivery intercept',
       'package intercept',
+      'redelivery fee',
+      'second delivery',
+      'delivery by appointment',
+      'pre-booked delivery',
+      'notification prior to delivery',
+      'service switch-over',
       'dimensions non-standard',
       'non-standard fee',
       'non-standard packaging surcharge',
@@ -446,6 +503,7 @@
       'non-machinable surcharge',
       'network adjustment',
       'handling surcharge',
+      'carriage surcharge',
       'estimated_other_surcharges',
       'elevated risk surcharge',
       'dimensional factor adjustment',
@@ -455,15 +513,24 @@
       'hub re-weigh',
       'weight correction',
       're-weigh fee',
+      'weight adjustment',
+      'shipping weight adjustment',
+      'usps apv adjustment',
+      'apv adjustment',
+      'weight (reweigh) and freight (inspection) validation',
+      'reweigh and inspection',
       'missing pld fee',
       'missing package level detail',
       'mpd fee',
       'missing dimensions fee',
       'ground saver missing dimensions fee',
+      'parcel dimensional compliance',
       'dimension noncompliance fee',
       'dimension and weight noncompliance fee',
       'shipping label noncompliance fee',
       'payer rebilling fee',
+      'missing or invalid account number',
+      'third-party billing',
       'non-compliant label fee',
       'shipment correction audit fee',
       'excessive audit fee',
@@ -475,6 +542,7 @@
       'direct delivery only',
       'signature required',
       'direct signature required',
+      'indirect signature',
       'adult signature required',
       'residential signature required',
       'signature fee',
@@ -483,18 +551,33 @@
       'scheduled pickup fee',
       'pickup on demand',
       'ad hoc pick-up',
+      'nothing to collect',
+      'no pick up',
       'dry ice surcharge',
+      'protection from freezing service',
+      'protect from freeze',
+      'california compliance surcharge',
       'liftgate fee',
       'liftgate surcharge',
+      'liftgate service',
+      'tailgate',
       'amzl block surcharge',
       'disbursement fee',
       'advancement fee',
       'duty handling fee',
       'duty and tax forwarding fee',
+      'duty tax processing',
+      'duty tax processing account holder',
+      'duty tax processing non-account holder',
+      'processing import customs duties / taxes',
       'brokerage fee',
       'inbound processing fee',
       'merchandise processing fee',
       'harbor maintenance fee',
+      'u.s./canada cross-border processing fee',
+      'eu clearance fee',
+      'clearance amendment fee',
+      'non routine clearance processing',
       'food and drug administration clearance fee',
       'fda clearance fee',
       'excess line fee',
@@ -627,7 +710,19 @@
     },
   ];
 
-  const TRAILING_BOUNDARY_ALIASES = new Set(['missing po', 'api fee', 'mpd fee', 'ach fee', 'audit fee']);
+  const TRAILING_BOUNDARY_ALIASES = new Set([
+    'missing po',
+    'api fee',
+    'mpd fee',
+    'ach fee',
+    'audit fee',
+    'fsc',
+    'uro fee',
+    'wro fee',
+    'over length',
+    'data entry',
+    'tailgate',
+  ]);
 
   function matchesAlias(lower, alias) {
     const checkEnd = TRAILING_BOUNDARY_ALIASES.has(alias);
@@ -744,8 +839,10 @@
         if (
           canonicalFee === 'Payment / Card Surcharge' ||
           canonicalFee === 'Account / Tech / Admin Fee' ||
+          (canonicalFee === 'Compliance / Exception Fee' &&
+            /missing\s*or\s*incorrect\s*edi|unreadable\s*label/i.test(rawFee)) ||
           (canonicalFee === 'Carrier Surcharge / Adjustment' &&
-            /missing\s*(pld|package\s*level\s*detail|dimensions)|mpd\s*fee|payer\s*rebilling|non-?compliant\s*label|shipping\s*label\s*noncompliance|dimension(\s*and\s*weight)?\s*noncompliance/i.test(rawFee))
+            /missing\s*(pld|package\s*level\s*detail|dimensions)|mpd\s*fee|parcel\s*dimensional\s*compliance|payer\s*rebilling|missing\s*or\s*invalid\s*account\s*number|non-?compliant\s*label|shipping\s*label\s*noncompliance|dimension(\s*and\s*weight)?\s*noncompliance/i.test(rawFee))
         ) {
           return { bucket: 'confirmed', bucketLabel: 'Confirmed Billing Claim' };
         }
@@ -1089,6 +1186,34 @@
 
     const vtrCompliance = auditCarrierVTR(normalized);
 
+    // ---- Pass G: Excel Scientific-Notation (E+) ID Corruption Guard ----
+    const SCI_NOTATION_RX = /^[+-]?\d+(?:\.\d+)?e[+-]\d+$/i;
+    const sciTrackingSamples = [];
+    const sciOrderSamples = [];
+    let sciTrackingCount = 0;
+    let sciOrderCount = 0;
+    for (const item of normalized) {
+      if (item.tracking && SCI_NOTATION_RX.test(item.tracking)) {
+        sciTrackingCount++;
+        if (sciTrackingSamples.length < 4 && !sciTrackingSamples.includes(item.tracking)) {
+          sciTrackingSamples.push(item.tracking);
+        }
+      }
+      if (item.orderId && SCI_NOTATION_RX.test(item.orderId)) {
+        sciOrderCount++;
+        if (sciOrderSamples.length < 4 && !sciOrderSamples.includes(item.orderId)) {
+          sciOrderSamples.push(item.orderId);
+        }
+      }
+    }
+    const dataQuality = {
+      hasExcelSciNotation: sciTrackingCount > 0 || sciOrderCount > 0,
+      sciTrackingCount,
+      sciTrackingSamples,
+      sciOrderCount,
+      sciOrderSamples,
+    };
+
     return {
       summary: {
         totalRows: normalized.length,
@@ -1112,6 +1237,7 @@
       driftInsights,
       renamedAlerts,
       vtrCompliance,
+      dataQuality,
       ruleSummary: Object.values(ruleBuckets).sort((a, b) => b.amount - a.amount),
       flags,
     };
